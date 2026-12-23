@@ -1,0 +1,1717 @@
+---
+title: "Economics Statistics  Lecture 7"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+fontsize: 9pt   # or 10pt, 11pt, 12pt
+
+---
+
+
+# What you will learn today
+
+1. Different **discrete distributions** and when to use them:
+  
+  > Bernoulli, Binomial, **Hypergeometric**, **Poisson**
+  
+2. How to verify model **assumptions** (fixed $n$, independence, constant $p$, with/without replacement)
+3. Computing probabilities by hand and in R (`pbinom`, `dhyper`, `dpois`)
+4. **Probability as area**: linking histograms → density → $\int_a^b f(x)\,dx$
+5. The **Uniform** distribution as a continuous distribution
+
+
+
+# Questions we will answer
+
+1. When is **Binomial** the wrong model and **Hypergeometric** the right one?
+2. When can **Hypergeometric** be approximated by Binomial (small sampling fraction)?
+
+3. Why and how does **Poisson** arise from Binomial (large $n$, small $p$, fixed $\lambda=np$)?
+4. How do we read probability from a **histogram** and from a **density** via $\int f(x)\,dx$?
+5. For **Uniform$(a,b)$**:
+
+  > How do we compute $P(170<X<180)$ from the density and verify it in R?
+  
+
+
+
+
+# One More Example of Binomila Distribution!
+
+Imagine there is a **multiple-choice exam** in Statistics:
+
+- There are **12 questions**.  
+- Each question has **4 possible answers**.  
+- To **pass**, a student needs at least **50% correct answers** (i.e., 6 or more correct).
+
+If a student answers **completely at random**,  
+what is the probability that they **pass the exam**?
+
+
+# Requirement to Use the Binomial Distribution
+
+Let the random variable $X$ be the **number of correct answers**.
+
+We are interested in $P(X \ge 6)$.
+
+To calculate this probability, we need a distribution that gives us  
+the probability for each possible number of correct answers $x = 0, 1, 2, \dots, 12$.
+
+The **Binomial distribution** seems like a good candidate — but let’s verify that its conditions hold.
+
+
+# Conditions for Using the Binomial Distribution
+
+To use the Binomial model, four criteria must be satisfied:
+
+1. **A fixed number of trials:**  
+   There are 12 questions.
+
+2. **Two possible outcomes per trial:**  
+   Each answer is either **correct** (success) or **incorrect** (failure).
+
+3. **Constant probability of success:**  
+   Each question has a 1-in-4 chance of being correct:  
+   $p = 0.25$, $q = 1 - p = 0.75$.
+
+4. **Independence of trials:**  
+   The outcome of one question does not affect the others.
+
+All four conditions are satisfied, so we can model $X$ using a **Binomial distribution**.
+
+# Defining the Distribution
+
+Since $X$ counts the number of correct answers:
+
+$$
+X \sim Binomial(n = 12, p = 0.25)
+$$
+
+This means we have a function that gives the probability of any number of correct answers:
+
+$$
+P(X = x) = \binom{12}{x} (0.25)^x (0.75)^{12 - x}
+$$
+
+
+# Example: Getting Exactly 7 Correct
+
+A student could pass by getting exactly **7 answers correct**.
+
+The probability of one specific sequence of 7 correct and 5 wrong answers is:
+
+$$
+(0.25)^7 (0.75)^5
+$$
+
+However, the order does **not** matter.  
+
+There are $\binom{12}{7}$ possible ways to choose which 7 are correct.
+
+So the probability of exactly 7 correct answers is:
+
+$$
+P(X = 7) = \binom{12}{7} (0.25)^7 (0.75)^5= \frac{12!}{7! \, 5!}(0.25)^7(0.75)^5=0.0166
+$$
+
+
+
+# Probability of Passing (6 or More Correct)
+
+To pass, the student can get 6, 7, 8, …, or 12 answers correct.
+
+$$
+P(X \ge 6) = P(X = 6) + P(X = 7) + \dots + P(X = 12)
+$$
+
+Equivalently, we can use the complement rule:
+
+$$
+P(X \ge 6) = 1 - P(X \le 5)
+$$
+
+# Using the Cumulative Probability
+
+Using the formula:
+
+$$
+P(X \ge 6) = 1 - \sum_{x=0}^{5} \binom{12}{x} (0.25)^x (0.75)^{12-x}
+$$
+
+# Visualizing the Distribution
+
+![](images/binomial2.png){fig-align="center"}
+
+The shaded area (right tail) represents  
+$P(X \ge 6)$ — the probability of passing **by chance**.
+
+# Calculating the Probability
+
+Using the cumulative probability from tables or software:
+
+$$
+P(X \ge 6) = 1 - P(X \le 5)
+$$
+
+From the binomial distribution:
+
+$$
+P(X \ge 6) = 1 - 0.946 = 0.054
+$$
+
+Therefore, the probability that a student passes **by guessing** is **about 5.3%**.
+
+
+
+# Computing in R
+
+We can compute the same probability using R:
+
+```{r}
+#| label: binomial-prob-example
+#| echo: true
+
+1 - pbinom(5, 12, .25)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Hypergeometric Distribution
+
+Sampling **without replacement**
+
+
+
+
+# Example – Choosing Students
+
+
+Imagine a class with **10 students**:
+
+- 6 are women 
+- 4 are men 
+
+You randomly choose **3 students** to form a team.
+Let $$X = \text{number of women selected}$$
+
+Question: *What is the probability that exactly 2 women are chosen?*
+
+---
+```{r}
+#| label: setup
+#| include: false
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+set.seed(123)
+```
+
+# Trying the Binomial Approach (Wrong Model)
+
+## Assumptions of the Binomial Distribution
+
+The **Binomial Distribution** applies only when four key conditions are satisfied:
+
+1. Fixed Number of Trials ($n$)
+
+
+2. Two Possible Outcomes
+
+
+3. Constant Probability of Success ($p$)
+
+
+4. Independence Between Trials
+
+
+Let's check these assumptions for this example one by one!
+
+# Condition 1 – Fixed Number of Trials 
+
+We have 3 draws (i.e., we select 3 students).  
+→ This condition **is satisfied**.
+
+
+# Condition 2 – Two Possible Outcomes 
+
+For each draw, a student can be either:
+- “Success” = woman  
+- “Failure” = man  
+
+→ This condition **is also satisfied**.
+
+
+# Condition 3 – Constant Probability 
+
+If we draw **without replacement**, the probability of selecting a woman **changes** after each draw.
+
+- Before the first draw: $P(\text{woman}) = 6/10$  
+- After one woman is selected: $P(\text{woman}) = 5/9$  
+- After one man is selected: $P(\text{woman}) = 6/9$
+
+Because $p$ changes after each trial,  
+→ The **constant probability assumption is violated**.
+
+
+
+# Condition 4 – Independence 
+
+The outcome of one draw affects the next:
+
+- If a woman is selected first, there are fewer women left.  
+- Thus, the probability of getting another woman **depends** on the previous draw.
+
+So, the trials are **not independent**.
+
+
+# Conclusion – Wrong Model
+
+The **Binomial model is invalid** 
+
+
+Using the Binomial distribution would **over-simplify** the problem.
+
+
+# The Correct Model – Hypergeometric Distribution
+
+Instead of the Binomial formula:
+
+$$
+P(X = x) = \binom{n}{x} p^x (1-p)^{n-x}
+$$
+
+we should use the **Hypergeometric formula**:
+
+$$
+P(X = x) = \frac{\binom{K}{x}\binom{N - K}{n - x}}{\binom{N}{n}}
+$$
+
+# Why the Hypergeometric Distribution Fixes the Problem
+
+The Hypergeometric model automatically **adjusts the probability of success**  
+as we draw without replacement.
+
+It does this by **counting combinations** instead of treating each trial as independent.
+
+In our class of 10 students:
+
+- $N = 10$ total students  
+- $K = 6$ women (the "successes" in the population)  
+- $n = 3$ students are selected  
+- $X$ = number of women chosen
+
+
+$$
+P(X = x) = \frac{\binom{K}{x}\binom{N - K}{n - x}}{\binom{N}{n}} = \frac{\binom{6}{x}\binom{4}{3-x}}{\binom{10}{3}}
+$$
+
+
+# Intuition Behind the Formula
+
+We’re essentially asking:
+
+> “Out of all possible teams of 3,  
+> what fraction has exactly $x$ women?”
+
+Let’s build this step-by-step:
+
+1. **Total possible teams:**  
+   $\binom{10}{3}$ — all possible combinations of 3 students from 10.
+
+2. **Favorable teams:**  
+   To have exactly 2 women and 1 man:  
+   - Choose 2 of the 6 women → $\binom{6}{2}$  
+   - Choose 1 of the 4 men → $\binom{4}{1}$
+
+3. **Combine them:**  
+   Each valid team corresponds to one such pairing, so  
+   total favorable teams = $\binom{6}{2}\binom{4}{1}$.
+
+
+$$
+P(X = x) = \frac{\binom{K}{x}\binom{N - K}{n - x}}{\binom{N}{n}} = \frac{\binom{6}{x}\binom{4}{3-x}}{\binom{10}{3}}
+$$
+
+
+# The Logic of the Formula
+
+The probability of getting exactly $x$ women is:
+
+$P(X = x)
+= \dfrac{\text{number of favorable combinations (e.g., 2 women and 1 man)}}
+        {\text{total number of possible combinations (any 3 students)}}$
+
+That is,
+
+$P(X = x) = \dfrac{\binom{K}{x}\,\binom{N - K}{n - x}}{\binom{N}{n}}$
+
+
+
+
+
+
+# The Correct Model – Hypergeometric
+
+
+Population of $N=10$ students with $K=6$ women (successes).
+Sample size $n=3$.
+
+
+$$
+X \sim Hypergeometric(N=10, K=6, n=3)
+$$
+
+
+**PMF:**
+$$
+P(X=x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}
+$$
+
+**Support:** $$x = 0, 1, 2, 3$$
+
+We can plug in the numbers for $x = 2$:
+
+$$
+P(X = 2)
+= \dfrac{\binom{6}{2}\,\binom{4}{1}}{\binom{10}{3}}
+= \dfrac{\tfrac{6!}{2!(6-2)!} \times \tfrac{4!}{1!(4-1)!}}
+        {\tfrac{10!}{3!(10-3)!}}
+= \dfrac{\tfrac{6!}{2!4!} \times \tfrac{4!}{1!3!}}
+        {\tfrac{10!}{3!7!}}
+= \dfrac{15 \times 4}{120}
+= \dfrac{60}{120}
+= 0.5
+$$
+
+
+# R Verification
+
+```{r}
+#| echo: true
+
+dhyper(2, m = 6, n = 10 - 6, k = 3)
+```
+
+
+
+# Comparison: Binomial vs. Hypergeometric
+
+| **Feature**          | **Binomial** | **Hypergeometric** |
+|----------------------|--------------|--------------------|
+| **Sampling**         | With replacement | Without replacement |
+| **PMF Formula**      | $P(X = x) = \binom{n}{x} p^{x} (1 - p)^{\,n-x}$ | $P(X = x) = \dfrac{\binom{K}{x}\binom{N-K}{\,n-x\,}}{\binom{N}{n}}$ |
+| **Mean**             | $\mu = n p$ | $\mu = n \dfrac{K}{N}$ |
+| **Variance** | $\sigma^2 = n p (1 - p)$ | $\sigma^2 = \,n \dfrac{K}{N} \dfrac{N-K}{N} \dfrac{N-n}{N-1}\,$ |
+
+
+
+
+# Problem Setup
+
+Comparing **Binomial** and **Hypergeometric** distributions using:
+
+- Population size: $N = 10$
+- Number of women: $K = 6$
+- Sample size: $n = 3$
+- Probability for Binomial: $p = K/N = 0.6$
+
+
+
+| Feature   | Binomial                              | Hypergeometric                                                             |
+|-----------|----------------------------------------|----------------------------------------------------------------------------|
+| Mean      | $E[X] = np = 3 \cdot 0.6 = 1.8$        | $E[X] = n \cdot \frac{K}{N} = 3 \cdot \frac{6}{10} = 1.8$                  |
+| SD        | $\sqrt{np(1-p)} = \sqrt{3 \cdot 0.6 \cdot 0.4} \approx 0.8485$ | $\sqrt{n \cdot \frac{K}{N} \cdot \frac{N-K}{N} \cdot \frac{N-n}{N-1}}$ <br> $= \sqrt{3 \cdot \frac{6}{10} \cdot \frac{4}{10} \cdot \frac{7}{9}} \approx 0.7707$ |
+
+#
+
+## R Code: Mean and SD
+
+```{r}
+#| echo: true
+# Parameters
+N <- 10     # Population size
+K <- 6      # Number of women
+n <- 3      # Sample size
+p <- K / N  # Probability for Binomial
+
+# Mean
+mean_binom <- n * p
+mean_hyper <- n * (K / N)
+
+# Standard deviation
+sd_binom <- sqrt(n * p * (1 - p))
+sd_hyper <- sqrt(n * (K / N) * ((N - K) / N) * ((N - n) / (N - 1)))
+
+# Display
+c(mean_binom = mean_binom, sd_binom = sd_binom,
+  mean_hyper = mean_hyper, sd_hyper = sd_hyper)
+```
+
+
+
+
+# Why Are the Means the Same but Variance Different?
+
+- Both distributions have **the same expected value**:
+  
+$$ \mathbb{E}[X] = n \cdot \frac{K}{N} = np $$
+
+  > The expected number of women in the sample is the same, whether you sample with or without replacement.
+
+
+# Why is the Variance Different?
+
+- **Binomial** assumes **independent trials** (sampling with replacement):
+
+$$ \text{Var}_{\text{Bin}}(X) = np(1 - p) $$
+
+- **Hypergeometric** adjusts for the fact that **sampling without replacement reduces uncertainty**:
+
+$$\text{Var}_{\text{Hyper}}(X) = np(1 - p) \cdot \frac{N - n}{N - 1}$$
+
+  > That last term $\frac{N - n}{N - 1}$ is called the **finite population correction** (FPC), and it makes the variance **smaller**.
+
+
+# What Happens as $N$ Increases?
+
+- As the population size $N$ increases and becomes **much larger than** the sample size $n$:
+  
+$$ \frac{N - n}{N - 1} \to 1 $$
+
+- This means:
+
+$$\text{Var}_{\text{Hyper}}(X) \to \text{Var}_{\text{Bin}}(X)$$
+
+- **Conclusion**: The Hypergeometric distribution **converges** to the Binomial distribution when the population is large and the sampling fraction is small.
+
+> This is why the Binomial is often used as an approximation to the Hypergeometric!
+
+# Example Setup
+
+Let’s calculate probabilities from a **Hypergeometric distribution**:
+
+$$
+X \sim \text{Hypergeometric}(N = 110, K = 70, n = 5)
+$$
+
+- $N$: Total population = 110 people  
+- $K$: Number of women = 70  
+- $n$: Sample size = 5 people
+
+We want to know the probability of drawing $x$ women from this group **without replacement**.
+
+
+#
+
+$$P(X = x) = \frac{\binom{K}{x} \cdot \binom{N - K}{n - x}}{\binom{N}{n}}$$
+
+
+Example: Plugging in our numbers $N = 110$, $K = 70$, and $n = 5$
+
+$$P(X = x) = \frac{\binom{70}{x} \cdot \binom{40}{5 - x}}{\binom{110}{5}}$$
+
+Lets try one specific value, say $x = 3$:
+
+$$
+P(X = 3) = \frac{\binom{70}{3} \cdot \binom{40}{2}}{\binom{110}{5}}
+$$
+
+
+$$
+P(X = 3) =
+\frac{\frac{70!}{3!(70-3)!} \times \frac{40!}{2!(40-2)!}}
+{\frac{110!}{5!(110-5)!}}
+$$
+
+
+# But…
+
+This involves very large factorials:
+
+- $70! \approx 1.12 \times 10^{100}$  
+- $110! \approx 4.69 \times 10^{179}$
+
+These are difficult to calculate manually or even with a basic calculator!
+
+# Lets Think Intuitively: Conditional Probabilities
+
+
+- $P$(1st draw is a woman) = $\frac{S}{N}$ = $\frac{70}{110} = 0.636$
+
+- $P$(2nd is a woman | 1st was a **woman**) = $\frac{S - 1}{N - 1}$= $\frac{69}{109} \approx 0.633$
+
+- $P$(2nd is a woman | 1st was a **man**)= $\frac{S}{N - 1}$ = $\frac{70}{109} \approx 0.642$
+
+### These values are very close to $0.636$.
+
+So:
+
+> Even though draws are **not independent**, the probabilities **don’t change much** between draws when the population is large.
+
+#
+
+Sampling **without replacement** behaves almost like **sampling with replacement** when $n \ll N$.
+
+This supports using the **Binomial approximation**:
+$$
+\text{Hypergeometric}(N, S, n) \approx \text{Binomial}(n, p = S/N)
+$$
+when $n/N < 0.10$.
+
+
+#
+
+```{r}
+#| echo: true
+# Load required libraries
+library(ggplot2)
+library(gridExtra)
+# Fixed sample size
+n <- 5      # Sample size (fixed)
+p <- 0.6    # Success probability (fixed)
+
+# x-values to plot
+x_vals <- 0:n
+
+# Population sizes to test
+N_values <- c(5,10, 20, 40, 200, 500)
+
+
+```  
+#
+
+```{r}
+#| echo: true
+# Function to generate one comparison plot
+plot_distributions <- function(N) {
+  K <- round(p * N)  # keep success rate constant
+  
+  # Compute PMFs
+  hyper_pmf <- dhyper(x_vals, m = K, n = N - K, k = n)
+  binom_pmf <- dbinom(x_vals, size = n, prob = p)
+  # Combine data
+  df <- data.frame(x = rep(x_vals, 2),Probability = c(hyper_pmf,binom_pmf),Distribution = rep(c("Hypergeometric", "Binomial"), each = length(x_vals)))
+# Plot
+ggplot(df, aes(x = factor(x), y = Probability, fill = Distribution)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  labs(title = paste("n =", n, ", N =", N, ", K =", K, ", p = 0.6"),x = "x = Number of Successes",y = "Probability") +
+  scale_fill_manual(values = c("Hypergeometric" = "red", "Binomial" = "blue")) +
+  theme_minimal(base_size = 10)
+}
+```
+
+#
+
+```{r}
+#| label: show-r-code-only
+#| echo: true
+#| eval: false
+# Generate all plots
+plots <- lapply(N_values, plot_distributions)
+
+# Display in grid
+do.call(grid.arrange, c(plots, ncol = 2))
+```
+
+
+#
+
+```{r}
+#| echo: false
+# Generate all plots
+plots <- lapply(N_values, plot_distributions)
+
+# Display in grid
+do.call(grid.arrange, c(plots, ncol = 2))
+```
+
+# What We’ve Learned So Far
+
+We’ve explored:
+
+- **Bernoulli**: 1 trial → success or failure  
+- **Binomial**: Fixed number of trials → max successes is $n$  
+- **Hypergeometric**: Like Binomial, but **no replacement**  
+
+---
+
+## But What If…?
+
+What if the number of **successes isn’t limited to $n$**?
+
+### Example:
+
+- Count number of cars passing in front of a school every **10 minutes**
+- You could get **0, 1, 2, … any number** of cars!
+- You’re counting **events in time**, not bounded trials
+
+---
+
+# We Need a New Distribution
+
+We need a distribution for:
+
+>  The **number of discrete events** in a **continuous time** or space interval.
+
+That’s where the **Poisson distribution** comes in.
+
+
+# The Poisson Distribution
+
+We can model the probability of observing $x$ events in a fixed time (or space) interval using the **Poisson distribution**:
+
+$$
+P(X = x) = \frac{e^{-\lambda} \lambda^x}{x!}
+$$
+
+where:
+
+- $\lambda$ = average (expected) number of events per interval  
+- $x$ = actual number of events observed  
+- $e \approx 2.718$ (Euler’s number)
+
+---
+
+# Example: Cars Passing a Street
+
+Suppose the **average number of cars** passing a street in 10 minutes is  
+$\lambda = 6$.
+
+Using the Poisson formula:
+
+$$
+P(X = x) = \frac{e^{-6} 6^x}{x!}
+$$
+
+We can compute the probability of exactly $x$ cars passing:
+
+| $x$ (cars) | Formula | Probability |
+|:-----------:|:---------------------------:|:-------------:|
+| 1 | $\displaystyle \frac{e^{-6}6^1}{1!}$ | 0.0149 |
+| 2 | $\displaystyle \frac{e^{-6}6^2}{2!}$ | 0.0446 |
+| 3 | $\displaystyle \frac{e^{-6}6^3}{3!}$ | 0.0892 |
+| 4 | $\displaystyle \frac{e^{-6}6^4}{4!}$ | 0.1338 |
+| 5 | $\displaystyle \frac{e^{-6}6^5}{5!}$ | 0.1606 |
+| 10 | $\displaystyle \frac{e^{-6}6^{10}}{10!}$ | 0.0413 |
+
+
+
+# Setup: Car Example
+
+Suppose:
+
+- Average number of cars in 10 minutes = **6** → $\lambda= 6$
+
+We can break the 10-minute period into smaller intervals:
+
+- 10 intervals of 1 minute  
+- 600 intervals of 1 second  
+- 6000 intervals of 0.1 second  
+
+In a **sufficiently short interval**, either:
+
+- A car passes = success
+- No car passes = failure
+
+Each interval becomes a **Bernoulli trial**
+
+---
+
+From the **Binomial distribution**, we know that the probability of observing $x$ successes (for example, $x$ cars passing) out of $n$ trials is given by:
+
+$$
+P(X = x) = \binom{n}{x} p^x (1 - p)^{n - x}
+$$
+
+Now, imagine dividing the 10-minute period into $n$ very small intervals.  
+In each short interval, a car can **either pass (success)** or **not pass (failure)** — just like a Bernoulli trial.
+
+We define:
+
+- $n$ = number of intervals (very large)  
+- $p = \lambda / n = 6 / n$ = probability of a car passing in one interval  
+- $X$ = total number of cars passing during the 10 minutes  
+
+Then:
+
+$$
+P(X = x) = \binom{n}{x} \left(\frac{\lambda}{n}\right)^x \left(1 - \frac{\lambda}{n}\right)^{n - x}
+$$
+
+This has the **same structure as a Binomial distribution**, but with $p = \lambda/n$.
+
+---
+
+# As $n \to \infty$...
+
+
+
+$$
+P(X = x) = \binom{n}{x} \left(\frac{\lambda}{n} \right)^x \left(1 - \frac{\lambda}{n} \right)^{n - x}
+$$
+
+As $n \to \infty$, this formula simplifies to the **Poisson distribution**:
+
+$$
+P(X = x) = \frac{e^{-\lambda} \lambda^x}{x!}
+$$
+
+This is the **Poisson PMF**: 
+
+> Models the probability of observing $x$ events in a fixed interval of time or space.
+
+---
+
+# From Binomial to Poisson
+
+Start with the Binomial PMF:
+
+$$
+P(X = x) = \binom{n}{x} \left( p\right)^x \left(1 - p \right)^{n - x}
+$$
+
+Assume:
+
+- $n \to \infty$
+- $p = \frac{\lambda}{n}$
+- $\lambda$ is fixed
+
+
+
+Then:
+
+$$
+P(X = x) = \binom{n}{x} \left(\frac{\lambda}{n}\right)^x \left(1 - \frac{\lambda}{n}\right)^{n - x}
+$$
+
+# Expanding the Binomial Formula
+
+Starting from:
+
+$$
+P(X = x) = \binom{n}{x}
+\left(\frac{\lambda}{n}\right)^x
+\left(1 - \frac{\lambda}{n}\right)^{n - x}
+$$
+
+Substitute $\displaystyle \binom{n}{x} = \frac{n!}{x!(n-x)!}$:
+
+$$
+P(X = x) =
+\frac{n!}{x!(n - x)!}
+\left(\frac{\lambda}{n}\right)^x
+\left(1 - \frac{\lambda}{n}\right)^{n - x}
+$$
+
+Expand and cancel factorials:
+
+$$
+\frac{n!}{(n - x)!}
+= n (n - 1)(n - 2)\cdots(n - x + 1)
+$$
+
+So:
+
+$$
+P(X = x) =
+\frac{n (n - 1)(n - 2)\cdots(n - x + 1)}{x!}
+\cdot
+\frac{\lambda^x}{n^x}
+\cdot
+\left(1 - \frac{\lambda}{n}\right)^{n - x}
+$$
+
+
+# Simplifying the Binomial as \( n \to \infty \)
+
+Starting from:
+
+$$
+P(X = x) =
+\frac{n (n - 1)(n - 2)\cdots(n - x + 1)}{x!}
+\cdot
+\frac{\lambda^x}{n^x}
+\cdot
+\left(1 - \frac{\lambda}{n}\right)^{n - x}
+$$
+
+We can rewrite this as a product of three parts:
+
+$$
+P(X = x) =
+\frac{\lambda^x}{x!}
+\underbrace{\frac{n(n - 1)\cdots(n - x + 1)}{n^x}}_{\text{(1)}}
+\underbrace{\left(1 - \frac{\lambda}{n}\right)^n}_{\text{(2)}}
+\underbrace{\left(1 - \frac{\lambda}{n}\right)^{-x}}_{\text{(3)}}
+$$
+
+
+As \( n \to \infty \):
+
+1. $\displaystyle \frac{n(n - 1)\cdots(n - x + 1)}{n^x} \;\to\; 1$
+
+2. $\displaystyle \left(1 - \frac{\lambda}{n}\right)^n \;\to\; e^{-\lambda}$
+
+>From calculus, we know that: $\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e.$
+
+
+3. $\displaystyle \left(1 - \frac{\lambda}{n}\right)^{-x} \;\to\; 1$
+
+Substituting these limits gives: $P(X = x) = e^{-\lambda} \frac{\lambda^x}{x!}$
+
+
+
+---
+
+# Key Idea
+
+When:
+
+- $n$ is large
+- $p = \frac{\lambda}{n}$ is small
+- $\lambda = np$ is fixed
+
+Then:
+
+$$
+\text{Binomial}(n, p) \to \text{Poisson}(\lambda)
+$$
+
+
+---
+
+# Properties of Poisson
+
+For $X \sim \text{Poisson}(\lambda)$:
+
+- **Mean**:  
+  $$
+  E[X] = \lambda
+  $$
+- **Variance**:  
+  $$
+  \text{Var}(X) = \lambda
+  $$
+
+Both are equal to $\lambda$ — very elegant!
+
+---
+
+# Deriving the Mean and Variance
+
+From Binomial:
+
+$$
+E[X] = np = n \cdot \frac{\lambda}{n} = \lambda
+$$
+
+$$
+\text{Var}(X) = np(1-p) = \lambda \cdot \left(1 - \frac{\lambda}{n}\right)
+\to \lambda \quad \text{as } n \to \infty
+$$
+
+---
+
+# Visualizing Poisson in R
+
+```{r}
+#| echo: false       # Don't show the code
+#| fig-width: 9
+#| fig-height: 5
+#| message: false
+#| warning: false
+
+library(ggplot2)
+
+lambda_values <- c(1, 3, 5, 10, 20)
+
+poisson_df <- do.call(rbind, lapply(lambda_values, function(lambda) {
+  x_vals <- 0:(lambda + 3 * sqrt(lambda))
+  data.frame(
+    x = x_vals,
+    prob = dpois(x_vals, lambda),
+    lambda = factor(lambda)
+  )
+}))
+
+ggplot(poisson_df, aes(x = x, y = prob, color = lambda, group = lambda)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2, shape = 21, fill = "white", stroke = 0.8) +
+  scale_color_viridis_d(option = "plasma", begin = 0.2, end = 0.9) +
+  labs(
+    title = "Poisson Distributions for Different Lam Values",
+    x = "x = Number of Events",
+    y = "P(X = x)",
+    color = "Lambda"
+  ) +
+  theme_minimal(base_size = 16) +
+  theme(
+    plot.title = element_text(face = "bold", size = 20),
+    plot.subtitle = element_text(size = 14),
+    legend.position = "top",
+    legend.title = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+
+# Example from an old exam on Februaty 2024
+
+
+
+
+A company reported that, on average, 6 projects arrive per day.
+
+
+
+1. What iss the probability that exactly 2 projects arrive in a day?
+
+2. What’s the probability that zero projects arrive in a day?
+
+How should we model this kind of situation?
+
+- Are we tracking success/failure?
+- Or counting events over time?
+
+
+# Solution
+
+This is a count of events per time unit → Poisson is appropriate.
+
+Let:
+
+- $X =$ number of projects per day → $X \sim \text{Poisson}(\lambda = 6)$
+
+$$
+P(X = 2)= \frac{e^{-\lambda} \cdot -\lambda^2}{2!} = \frac{e^{-6} \cdot 6^2}{2!} = \frac{e^{-6} \cdot 36}{2} = 18 \cdot e^{-6}
+$$
+
+$$
+P(X = 2) \approx 0.0446
+$$
+
+
+```{r}
+#| echo: true
+dpois(2, lambda = 6)
+```
+
+$$
+P(X = 0) = \frac{e^{-6} \cdot 6^0}{0!} = \frac{e^{-6} \cdot 1}{1} = e^{-6}\approx 0.0024
+$$
+```{r}
+#| echo: true
+dpois(0, lambda = 6)
+```
+
+
+
+# Probability as area
+
+We have learned several probability distributions :
+
+- Bernoulli
+- Binomial
+- Hypergeometric
+- Poisson
+
+However, they are are all for discrete outcomes.
+
+---
+
+# But.. What If the Variable Is Continuous?
+
+Some quantities are not discrete…
+
+> e.g. Height, Weight, Blood Pressure, Income, Temperature
+
+---
+
+# Example: Human Height
+
+What’s the probability that someone is  170 cm tall?
+
+$$
+P(X = 170) = 0
+$$
+
+For continuous variables, the probability of **exactly** one value is always **zero**!
+
+---
+
+# So What Do We Do?
+
+Instead of:
+
+$$
+P(X = 170)
+$$
+
+We ask:
+
+$$
+P(170 < X < 180)
+$$
+
+> The probability that someone's height is between 170 and 180 cm
+
+---
+
+# A Small Dataset of Heights
+
+```{r}
+#| echo: true
+
+# Step 1: Create 100 height values (manually constructed example)
+heights <- c(
+  151, 153, 154, 155, 156, 157, 157, 158, 158, 159,
+  160, 161, 162, 162, 163, 163, 164, 165, 166, 167,
+  167, 168, 168, 168, 169, 169, 169, 170, 170, 171,
+  171, 172, 172, 172, 173, 173, 173, 174, 174, 175,
+  175, 176, 176, 176, 177, 177, 178, 178, 179, 179,
+  180, 180, 181, 181, 182, 182, 182, 183, 183, 184,
+  184, 185, 185, 185, 186, 186, 186, 187, 187, 188,
+  188, 188, 189, 189, 189, 190, 190, 191, 191, 191,
+  192, 192, 193, 193, 194, 194, 195, 195, 196, 196,
+  197, 197, 198, 198, 199, 199, 200, 200, 200, 200
+)
+```
+
+#
+
+```{r}
+#| echo: true
+
+# Step 2: Define 10 cm bins
+bins_10 <- cut(heights, breaks = seq(150, 210, by = 10), right = FALSE)
+
+# Step 3: Create frequency and relative frequency tables
+freq_table <- table(bins_10)
+rel_freq <- prop.table(freq_table)
+
+# Step 4: Combine into data frame
+height_table <- data.frame(
+  Bin = names(freq_table),
+  Frequency = as.vector(freq_table),
+  Relative_Frequency = round(as.vector(rel_freq), 3)
+)
+
+```
+
+#
+
+```{r}
+#| echo: true
+
+# Step 5: View the table
+height_table
+```
+
+#
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 3
+
+# Define common bin edges
+breaks <- seq(150, 210, by = 10)
+
+# Set up a 1x2 plotting layout
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+
+# (1) Histogram showing frequency (counts on y-axis)
+hist(heights,
+     breaks = breaks,
+     probability = TRUE,     # show counts
+     col = "skyblue",
+     border = "white",
+     main = "Histogram (Relative Frequency)",
+     xlab = "Height (cm)",
+     ylab = "Frequency")
+
+# (2) Histogram showing density (area sums to 1)
+hist(heights,
+     breaks = breaks,
+     probability = TRUE,      # show densities
+     col = "skyblue",
+     border = "white",
+     main = "Histogram (Density)",
+     xlab = "Height (cm)",
+     ylab = "Density")
+
+# Restore default plotting settings
+par(op)
+```
+
+
+
+
+#  Estimating Probability from Histogram Area
+```{r}
+#| echo: false
+#| fig-width: 6
+#| fig-height: 3
+#| label: hist-with-connecting-line
+
+
+# Define bin edges
+breaks <- seq(150, 210, by = 10)
+
+# Create histogram and store output
+hist_out <- hist(
+  heights,
+  breaks = breaks,
+  probability = TRUE,     # show density instead of frequency
+  col = "skyblue",
+  border = "white",
+  main = "Histogram of Heights (10 cm bins)",
+  xlab = "Height (cm)",
+  ylab = "Density"
+)
+
+# Add a continuous black line connecting bar midpoints
+lines(
+  hist_out$mids,          # midpoints of bars
+  hist_out$density,       # density heights
+  type = "l",             # "l" = line only (no points)
+  lwd = 2,                # line thickness
+  col = "black"           # line color
+)
+lines(density(heights), col = "red", lwd = 2, lty = 2)
+```
+
+
+$$
+P(a < X < b) = \text{bar height} \times \text{bar width}
+$$
+
+- **Bar width** = 10 cm  
+- **Bar height** = density of the bin $[170,180)$ (from the histogram)
+
+
+$$
+P(170 < X < 180) = \text{height}_{[170,180)} \times 10=\text{height}_{[170,180)}\times 10 = 0.23
+$$
+---
+
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 3
+
+breaks <- seq(150, 210, by = 5)
+
+# Create histogram and store output
+hist_out <- hist(
+  heights,
+  breaks = breaks,
+  probability = TRUE,     # show density instead of frequency
+  col = "skyblue",
+  border = "white",
+  main = "Histogram of Heights (5 cm bins)",
+  xlab = "Height (cm)",
+  ylab = "Density"
+)
+
+# Add a continuous black line connecting bar midpoints
+lines(
+  hist_out$mids,          # midpoints of bars
+  hist_out$density,       # density heights
+  type = "l",             # "l" = line only (no points)
+  lwd = 2,                # line thickness
+  col = "black"           # line color
+)
+
+lines(density(heights), col = "red", lwd = 2, lty = 2)
+```
+
+To estimate the probability that a height is between **170 cm and 180 cm**:
+
+We use the **area under the bars** for the two bins:
+
+- $[170,175)$ and $[175,180)$  
+- Each bin has a **width of 5 cm**
+
+
+
+- $\text{height}_{[170,175)} = 0.025$
+- $\text{height}_{[175,180)} = 0.021$
+
+
+$$
+P(170 < X < 180) = (0.025 + 0.021) \times 5 = 0.23
+$$
+
+# 
+
+```{r}
+#| echo: false
+
+
+# Define bin edges for histogram
+breaks <- seq(150, 210, by = 5)
+
+# Create histogram (density version)
+hist_out <- hist(
+  heights,
+  breaks = breaks,
+  probability = TRUE,
+  col = "skyblue",
+  border = "white",
+  main = "Area Under f(x) Represents Probability: 170–180 cm",
+  xlab = "Height (cm)",
+  ylab = "Density"
+)
+
+# Add connecting line for bins
+lines(hist_out$mids, hist_out$density, type = "l", lwd = 2, col = "black")
+
+# Compute density estimate
+dens <- density(heights)
+
+# Add red smooth density curve
+lines(dens, col = "red", lwd = 2)
+
+# Define shaded interval
+a <- 170; b <- 180
+ix <- dens$x >= a & dens$x <= b
+
+# Shade the area under f(x) between 170 and 180
+polygon(
+  x = c(a, dens$x[ix], b),
+  y = c(0, dens$y[ix], 0),
+  col = rgb(1, 0, 0, 0.25),  # transparent red
+  border = NA
+)
+
+# Add labels
+# Big annotation: P(170 < X < 180) = ∫_170^180 f(x) dx
+text(175, max(dens$y)*0.55,
+     expression(P(170 < X ~ "<" ~ 180) == integral(f(x) * dx, 170, 180)),
+     col = "darkred", cex = 1.6, font = 2)
+
+# Approximate probability by numerical integration (trapezoidal rule)
+prob_est <- sum(diff(dens$x[ix]) * (dens$y[ix][-1] + dens$y[ix][-length(dens$y[ix])]) / 2)
+
+
+```
+
+# From Histogram to Density Curve and Integral
+
+As we make the bins smaller, the histogram becomes a better approximation of the underlying distribution.
+
+
+In the limit (as bin width → 0), the histogram converges to a smooth density curve.
+
+This smooth curve represents a probability density function $( f(x))$.
+
+
+## Computing Probability
+
+To calculate the probability that a value falls between two points:
+
+$$
+P(a < X < b) = \int_a^b f(x) \, dx
+$$
+
+For example:
+
+$$
+P(170 < X < 180) = \int_{170}^{180} f(x) \, dx
+$$
+
+Where:
+
+- \( f(x) \) is the **density function**
+- The **area under the curve** between two points gives the **probability**
+
+# Expectation and Variance — Discrete vs Continuous
+
+We already know how to compute **expected value** and **variance** for **discrete** random variables:
+
+
+### Discrete Case (e.g. Binomial, Poisson)
+
+1. **Expected value** (mean): $E[X] = \sum_x x \cdot P(X = x)$
+
+2. **Variance**: $Var(X) = \sum_x (x - E[X])^2 \cdot P(X = x)$
+
+
+### Continuous Case (e.g. Normal, Uniform)
+
+For **continuous** random variables, we replace the **sum** with an **integral**, and use a **density function** $f(x)$:
+
+1. **Expected value**: $E[X] = \int_{-\infty}^{\infty} x \cdot f(x) \, dx$
+
+2. **Variance**: $Var(X) = \int_{-\infty}^{\infty} (x - E[X])^2 \cdot f(x) \, dx$
+
+---
+
+# Summary
+
+- In both cases, we’re **weighing values of $x$** by how likely they are.
+- For continuous variables, we **integrate over the density** instead of summing over probabilities.
+
+# Uniform Distribution Example: Waiting for a Bus
+
+Suppose someone is waiting for a bus, and they know that **a bus arrives every 20 minutes**, but they have **no idea when exactly**.
+
+
+Let $X$ be the **waiting time** until the bus arrives.
+
+- $X$ is a **continuous** random variable.
+- The bus is **equally likely** to arrive at any moment between 0 and 20 minutes.
+- So, $X \sim \text{Uniform}(0, 20)$
+
+
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 4
+
+curve(dunif(x, min = 0, max = 20),
+      from = -5, to = 25,
+      ylab = "f(x)",
+      xlab = "Waiting Time (minutes)",
+      main = "Uniform Distribution: U(0, 20)",
+      col = "blue", lwd = 2)
+
+```
+
+#
+
+### What is the probability the bus comes between 4 and 7 minutes?
+
+
+We will solve this by:
+
+1. Plotting the **uniform distribution**
+2. **Shading** the region from 4 to 7
+3. Calculating the **area under the curve**
+
+
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 4
+
+# Draw the pdf
+curve(dunif(x, min = 0, max = 20),
+      from = -5, to = 25,
+      ylim = c(0, 0.07),
+      ylab = "f(x)",
+      xlab = "Waiting Time (minutes)",
+      main = "Uniform Distribution U(0, 20): Shaded P(4 < X < 7)",
+      col = "blue", lwd = 2)
+
+# Shade only the area between 4 and 7
+xs <- seq(4, 7, length.out = 200)
+ys <- dunif(xs, min = 0, max = 20)  # constant 1/20
+polygon(c(4, xs, 7),
+        c(0, ys, 0),
+        col = "skyblue", border = NA)
+
+# Redraw the pdf on top of shading
+curve(dunif(x, min = 0, max = 20),
+      from = 0, to = 20, add = TRUE,
+      col = "blue", lwd = 2)
+
+# Visual guides
+abline(v = c(0, 20), col = "gray70", lty = 3)
+abline(v = c(4, 7), col = "red", lty = 2)
+
+# Compute probability analytically
+prob <- punif(7, 0, 20) - punif(4, 0, 20)  # should be 3/20 = 0.15
+
+# Labels
+text(5.5, 0.052, expression(f(x)), cex = 1.2)
+text(5.5, 0.015,expression(P(4 < X ~ "<" ~ 7) == integral(f(x) * dx, 4, 7)),cex = 1.1)
+```
+
+
+# What is f(x)?
+
+## Uniform Distribution Example
+
+
+### Density Function
+
+The probability density function (pdf) is:
+
+$$f(x) =
+\begin{cases}
+f(x), & 0 \le x \le 20 \\
+0, & \text{otherwise}
+\end{cases}$$
+
+
+### What is f(x)?
+
+The **total area under the curve must be 1**:
+
+$$\int_{0}^{20} f(x)\,dx = 1$$
+
+Substituting $f(x) = c$ (a constant):
+
+$$c \times 20 = 1 \Rightarrow c = \frac{1}{20}$$
+
+So:
+
+$$f(x) = \frac{1}{20}$$
+
+# 
+
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 4
+
+# Plot the uniform density curve
+curve(dunif(x, min = 0, max = 20),
+      from = -5, to = 25,
+      ylim = c(0, 0.07),
+      ylab = "f(x)",
+      xlab = "Waiting Time (minutes)",
+      main = "Uniform Distribution: U(0, 20)",
+      col = "blue", lwd = 2)
+
+# Redraw the line to make it clear
+curve(dunif(x, min = 0, max = 20),
+      from = 0, to = 20, add = TRUE,
+      col = "blue", lwd = 2)
+
+# Add labels and annotations
+text(10, 0.055, expression(f(x) == 1/20), cex = 1.3, col = "black")
+text(-3, 0.01, "f(x) = 0", col = "gray40")
+text(23, 0.01, "f(x) = 0", col = "gray40")
+
+# Add axis marks
+text(0, -0.004, "0", xpd = TRUE)
+text(20, -0.004, "20", xpd = TRUE)
+```
+
+
+
+# 
+
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 4
+
+
+# Draw the pdf
+curve(dunif(x, min = 0, max = 20),
+      from = -5, to = 25,
+      ylim = c(0, 0.07),
+      ylab = "f(x)",
+      xlab = "Waiting Time (minutes)",
+      main = "Uniform Distribution U(0, 20): Shaded P(4 < X < 7)",
+      col = "blue", lwd = 2)
+
+# Shade only the area between 4 and 7
+xs <- seq(4, 7, length.out = 200)
+ys <- dunif(xs, min = 0, max = 20)  # constant 1/20
+polygon(c(4, xs, 7),
+        c(0, ys, 0),
+        col = "skyblue", border = NA)
+
+# Redraw the pdf on top of shading
+curve(dunif(x, min = 0, max = 20),
+      from = 0, to = 20, add = TRUE,
+      col = "blue", lwd = 2)
+
+# Visual guides
+abline(v = c(0, 20), col = "gray70", lty = 3)
+abline(v = c(4, 7), col = "red", lty = 2)
+
+# Compute probability analytically
+prob <- punif(7, 0, 20) - punif(4, 0, 20)  # should be 3/20 = 0.15
+
+# Labels
+text(5.5, 0.052, expression(f(x) == 1/20), cex = 1.2)
+text(5.5, 0.015,
+     paste0("P(4 < X < 7) = ", round(prob, 2), " = 3/20"),
+     cex = 1.1)
+```
+
+
+#  Calculating Probability: P(4 < X < 7)
+
+To find the probability the bus comes between 4 and 7 minutes:
+
+$$P(4 < X < 7) = \int_4^7 f(x) \, dx = \frac{1}{20} \times (7 - 4) = \frac{3}{20} = 0.15$$
+
+
+# Expectation and Variance of a Uniform Variable
+
+Before we calculate expectation and variance, let’s recall what a **uniform distribution** is:
+
+
+### Uniform Distribution Intuition
+
+If a bus is **equally likely** to arrive **at any time** between 0 and 20 minutes, then the waiting time $X$ is:
+$$X \sim \text{Uniform}(0, 20)$$
+
+This means the **probability is spread evenly** across the interval.
+
+- The **density function** is flat:
+  
+$$f(x) = \frac{1}{b - a} = \frac{1}{20 - 0} = \frac{1}{20}$$
+
+- The **total area** under the curve is still 1.
+
+
+# Expected Value and Variance
+
+###  1. Expected Value
+
+####  Discrete Random Variable
+
+$$
+E[X] = \sum_x x \cdot P(X = x)
+$$
+
+####  Continuous Random Variable
+
+$$
+E[X] = \int_a^b x \cdot f(x)\,dx
+$$
+
+For the **Uniform distribution**, where $f(x) = \dfrac{1}{b - a}$:
+
+$$
+E[X] = \int_a^b x \cdot \frac{1}{b - a}\,dx
+     = \frac{1}{b - a} \left[\frac{x^2}{2}\right]_a^b
+     = \frac{a + b}{2}
+$$
+
+#### Example: $X \sim \text{Uniform}(0, 20)$
+
+$$
+E[X] = \frac{0 + 20}{2} = 10
+$$
+
+---
+
+# 2. Variance
+
+
+
+## Discrete Random Variable
+
+$$
+Var(X) = E[(X - E[X])^2] = \sum_x (x - \mu)^2 \cdot P(X = x)
+$$
+
+####  Continuous Random Variable
+
+$$
+Var(X) = \int_a^b (x - \mu)^2 \cdot f(x)\,dx
+$$
+
+For the **Uniform distribution**, where $f(x) = \dfrac{1}{b - a}$ and $\mu = \dfrac{a + b}{2}$:
+
+
+
+#### Example: $X \sim \text{Uniform}(0, 20)$
+
+$$
+Var(X) = \frac{(20 - 0)^2}{12} = \frac{400}{12} \approx 33.33
+$$
+
+
+
+# Variance of a Continuous Uniform Distribution
+
+For a continuous uniform random variable \( X \sim U(a,b) \), 
+the variance is derived as follows:
+
+$$
+\begin{aligned}
+\mathrm{Var}(X) 
+&= E[(X - \mu)^2] \\
+&= \int_a^b (x - \mu)^2 f(x)\,dx \\
+&= \frac{1}{b - a} \int_a^b (x - \mu)^2\,dx \\
+&= \frac{1}{b - a} \int_a^b \left(x - \frac{a + b}{2}\right)^2 dx \\
+&= \frac{1}{b - a} \int_a^b \left(x^2 - (a + b)x + \frac{(a + b)^2}{4}\right) dx \\[6pt]
+&= \frac{1}{b - a} \left[ \frac{x^3}{3} - (a + b)\frac{x^2}{2} + \frac{(a + b)^2}{4}x \right]_a^b \\[6pt]
+&= \frac{1}{b - a} \left( 
+\frac{b^3 - a^3}{3}
+- (a + b)\frac{b^2 - a^2}{2}
++ \frac{(a + b)^2}{4}(b - a)
+\right) \\[6pt]
+\end{aligned}
+$$
+
+#
+
+$$
+\begin{aligned}
+&= \frac{1}{b - a}(b - a) \left(
+\frac{b^2 + ab + a^2}{3}
+- \frac{(a + b)^2}{2}
++ \frac{(a + b)^2}{4}
+\right) \\[6pt]
+&= \frac{b^2 + ab + a^2}{3}
+- \frac{(a + b)^2}{2}
++ \frac{(a + b)^2}{4} \\[6pt]
+&= \frac{b^2 + ab + a^2}{3}
+- \frac{(a + b)^2}{4} \\[6pt]
+&= \frac{b^2 + ab + a^2}{3}
+- \frac{a^2 + 2ab + b^2}{4} \\[6pt]
+&= \frac{4(b^2 + ab + a^2) - 3(a^2 + 2ab + b^2)}{12} \\[6pt]
+&= \frac{b^2 - 2ab + a^2}{12} \\[6pt]
+&= \frac{(b - a)^2}{12}.
+\end{aligned}
+$$
+
+# 🎲 Uniform Distribution — Summary
+
+### Defintion
+For a continuous uniform random variable $X \sim Uuniform(a,b)$:
+
+
+
+### Probability Density Function (PDF)
+
+$$
+f(x) =
+\begin{cases}
+\dfrac{1}{b - a}, & a \le x \le b, \\
+0, & \text{otherwise.}
+\end{cases}
+$$
+
+### Expected Value
+
+$$
+E[X] = \mu = \frac{a + b}{2}
+$$
+
+### Variance
+
+$$
+\mathrm{Var}(X) = \frac{(b - a)^2}{12}
+$$
+

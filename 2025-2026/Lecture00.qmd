@@ -1,0 +1,366 @@
+---
+title: "Lecture 00"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+  \AtBeginDocument{\everymath{\displaystyle}}
+  
+fontsize: 9pt   # or 10pt, 11pt, 12pt
+---
+
+
+# Welcome to the Economics Statistics Course!
+
+## Alireza Khoshghadam
+
+**Email**: alireza.khoshghadam@sseriga.edu  
+**Position**: Assistant Professor of Economics, at SSE Riga, and Postdoctoral researcher at Linköping University & Tilburg University  
+**Fields of Interest**: Public Economics, Labor Economics, Population Economics  
+
+
+
+## Course Structure
+
+- **15** Lecture Sessions  
+- **4** R Seminars  
+- **6** Exercise Sessions
+
+## Office Hours
+
+- By appointment:  
+  Please email me briefly to arrange a meeting.
+  
+
+# Assessment
+
+## Final Grade Breakdown
+
+- **75%** – Final Written Exam  
+- **25%** – R Project
+
+
+## Final Written Exam
+
+- **Date**: December 16, 2025 at 10:00 AM  
+- **Duration**: 3½ hours  
+- **Format**: Written, in-person  
+- **Allowed**:  
+  - Official school calculator  
+  - **Up to 10 pages of notes** (summary, formulas, etc.)
+
+
+## R Project
+
+-  Work in groups of **up to 5 members**  
+- A few groups will be **randomly selected** to present and discuss their code with me  
+
+
+
+# Course Prerequisites & Resources
+
+## Prerequisites
+
+- Basic **Calculus**
+- Basic **Linear Algebra**
+- Basic **Probability Theory**
+
+> I will briefly review the essential foundations of probability theory.
+
+
+## Literature and Other Resources
+
+### Textbook (Main)
+
+**_Statistics for Business and Economics_** (8th ed.)  
+Paul Newbold, William L. Carlson, Betty M. Thorne — *Pearson*
+
+> It can take time to read, but the book has a smooth and engaging narrative. 
+
+> If you have time, I recommend starting from **Chapter 4**.
+
+
+### Additional Lecture Materials
+
+- *Statistics for Economists* — University of Pennsylvania  
+  by **Francis J. DiTraglia**
+
+- *Economic Statistics* — Stockholm School of Economics in Riga  
+  by **Morten Hansen**
+  
+  
+  
+  
+# How to Prepare for the Exam (Suggestions)
+
+#### Step 1: Review the Slides
+Read through the lecture slides (or any reliable reference) to get a quick overview of the main concepts.
+
+#### Step 2: Practice with the Assignments
+Work through the assignments. If you encounter a question you don’t understand:
+
+>  Identify which concept the question is based on.
+>  Review that concept in the slides, textbook, or other sources.  
+>  Discuss it with classmates or ask me for clarification.  
+> Then return to step 2 
+
+Repeat this cycle until you can solve most questions confidently.
+
+# Tips:
+
+- If the exam is near and you haven’t done many exercises:
+Focus on solving as many  excercises as possible first, prioritize the later chapters 
+
+- If you have already practiced extensively:
+ skim the textbook or slides one last time to connect all topics conceptually.
+
+- You may feel that you can solve exercises mechanically but don’t fully understand them:  
+  - The good news: you’ll likely pass.  
+  - The bad news: you may not get a high grade.  
+In this case, try to connect each exercise to the underlying theory.
+ Ask yourself: *How could this question be changed so that I wouldn’t know how to answer it?*
+
+-  Create a map of the course.  
+
+  > Show how ideas connect (e.g., probability → distributions → inference).  
+  > This helps you see the big picture and understand how one concept leads to another
+  
+
+
+
+# Course Structure Overview
+
+### 1. Descriptive Statistics 
+
+- Central tendency: Mean, median, mode — how to summarize the “typical” value
+- Spread: Range, variance, and standard deviation — how variable the data is
+- Population vs. sample: What we know vs. what we observe
+- Expected value (mean): Long-run average outcome of a random variable
+- Variance of a random variable: How much a random variable fluctuates
+
+\vspace{0.5cm}
+
+**Learning goal:**  
+Describe data using summary statistics.
+
+#
+
+```{r}
+#| echo: false
+#| fig-cap: "Histogram of an imaginary sample of heights"
+#| fig-width: 6
+#| fig-height: 4
+#| warning: false
+#| message: false
+
+library(ggplot2)
+
+# Generate imaginary height data (in cm)
+set.seed(123)
+height_data <- data.frame(height_cm = rnorm(100, mean = 170, sd = 10))
+
+# Plot histogram
+ggplot(height_data, aes(x = height_cm)) +
+  geom_histogram(
+    aes(y = after_stat(density)),   # Show density (so total area = 1)
+    binwidth = 5,
+    fill = "skyblue", color = "black"
+  ) +
+  geom_density(color = "darkred", linewidth = 1.2) +  # Add smooth density line
+  labs(
+    title = "Histogram of Heights (Imaginary Sample)",
+    x = "Height (cm)",
+    y = "Density"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+
+---
+
+
+### 1.5. Probability Theory (Review)
+**Topics:**
+
+- The concept of probability as a measure of uncertainty
+- Sample space, outcomes, and events  
+- Probability rules:
+
+ > Addition rule: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$
+
+ > Multiplication rule: $P(A \cap B) = P(A) \cdot P(B|A)$
+
+ > Complement rule: $P(A^c) = 1 - P(A)$  
+
+- Conditional probability: How the chance of one event changes if we know another occurred
+- Independence: When one event doesn’t affect another
+- Law of Total Probability & Bayes' Theorem: Tools for breaking down complex probabilities 
+
+\vspace{0.5cm}
+
+**Learning goal:**  
+Revisit core probability concepts as the mathematical foundation for random variables and inference.
+
+---
+
+ 
+---
+
+### 2. Discrete Probability Distributions
+
+**Topics:**
+
+- Bernoulli Distribution: One trial with success/failure
+
+- Binomial Distribution: Repeating independent trials with fixed success probability
+
+- Hypergeometric Distribution: Sampling without replacement
+
+- Poisson Distribution: Modeling rare events (e.g. number of calls per hour) 
+
+\vspace{0.5cm}
+
+**Learning goal:**  
+Understand discrete distributions and calculate probabilities of economic and statistical events.
+
+---
+
+### 3. Continuous Probability Distributions
+
+**Topics:**
+
+- Uniform Distribution: All outcomes equally likely over an interval  
+
+- Normal Distribution: Bell-shaped curve centered at the mean
+- Applications of the Normal Distribution in Economics  
+
+\vspace{0.5cm}
+
+**Learning goal:**  
+Apply continuous distributions to model real-world economic data and interpret probabilities.
+
+
+---
+
+### 4. Sampling Distributions & Confidence Intervals
+
+**Topics:**
+
+- Sampling distributions: Distribution of statistics like $\bar{X}$ and $\hat{p}$
+
+- Central Limit Theorem: Sample means tend to be Normal, even if $X$ isn’t
+
+- Standard error: Measures how much an estimator varies from sample to sample
+
+- Confidence intervals (CI):
+
+> For means (known $\sigma$ → use Z)
+
+> For means (unknown $\sigma$ → use t)
+
+> For proportions
+
+- Interpretation: What a 95% CI really tells us
+
+- Effect of $n$: Larger samples yield narrower intervals
+
+
+\vspace{0.5cm}
+
+**Learning goal:**  
+Quantify uncertainty and construct intervals that likely contain the true value.
+
+#
+```{r}
+#| echo: false
+#| fig-cap: "Theoretical sampling distribution of the sample mean (x̄)"
+#| fig-width: 6.5
+#| fig-height: 4
+#| warning: false
+#| message: false
+
+library(ggplot2)
+
+# Imaginary parameters
+mu <- 100     # true population mean
+sigma <- 15   # population SD
+n <- 25       # sample size
+sigma_xbar <- sigma / sqrt(n)  # SD of the sample mean
+
+# Create x-values for smooth curve
+x_vals <- seq(mu - 4*sigma_xbar, mu + 4*sigma_xbar, length.out = 200)
+
+# Normal density for the sampling distribution
+y_vals <- dnorm(x_vals, mean = mu, sd = sigma_xbar)
+
+# Plot smooth normal curve
+ggplot(data.frame(x_vals, y_vals), aes(x = x_vals, y = y_vals)) +
+  geom_line(color = "steelblue", linewidth = 1.4) +
+  geom_vline(xintercept = mu, color = "darkred", linetype = "dashed", linewidth = 1) +
+  annotate("text", x = mu, y = max(y_vals)*0.95, label = "μ = 100", color = "darkred", hjust = -0.1, size = 5) +
+  labs(
+    x = expression(bar(X)),
+    y = "Density"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+
+
+---
+
+### 5. Hypothesis Testing: One Sample
+**Topics:**
+
+- Null and alternative hypotheses ($H_0$ and $H_a$)
+- Types of error:
+
+> Type I (false positive)
+> Type II (false negative)
+
+- Test statistics (Z or t): Comparing estimates to hypothetical values
+- Significance levels ($\alpha$): Cutoff for rejecting $H_0$
+- p-values: Probability of observing what we did (or more extreme), assuming $H_0$
+- Confidence intervals connection: Duality between testing and interval estimation
+
+\vspace{0.5cm}
+**Learning goal:**  
+Make informed decisions about unknown population values using sample data.
+
+
+
+
+---
+
+### 6. Hypothesis Testing: Two Samples
+**Topics:**
+
+- Independent two-sample t-tests: Comparing two group means
+- Equal vs. unequal variances: When do we need Welch’s test?
+- Paired sample t-tests: Before–after comparisons (e.g., policy effects)
+- Variance comparisons (F-distribution intuition): Is group variability similar? 
+
+\vspace{0.5cm}
+
+**Learning goal:**  
+Compare two populations statistically, both in means and variability.
+
+
+
+ 
+---
+
+### Looking Ahead: Regression and Causality
+
+- This course focused on comparing groups and estimating averages.
+
+- Next, we shift from comparison to causal relationships.
+
+- Regression analysis helps answer: “How does a change in $X$ affect $Y$?”
+
+
+
+

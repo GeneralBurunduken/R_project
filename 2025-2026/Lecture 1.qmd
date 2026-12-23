@@ -1,0 +1,593 @@
+---
+title: "Economics Statistics – Lecture 1"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+  \AtBeginDocument{\everymath{\displaystyle}}
+  
+fontsize: 9pt   # or 10pt, 11pt, 12pt
+---
+
+# References
+
+The following sources were used in preparing these slides:
+
+-   *Statistics for Business and Economics* (8th ed.) --- Paul Newbold, William L. Carlson, and Betty M. Thorne. Pearson.\
+-   Lecture materials for *Statistics for Economists* at the University of Pennsylvania by Francis J. DiTraglia.\
+-   Lecture materials for *Economic Statistics* at the Stockholm School of Economics in Riga by Morten Hansen.\
+-   Lecture materials for *Economic Statistics* at the Stockholm School of Economics in Riga by Konstantins Benkovskis.
+
+# 
+
+[![Unemployment rates for White and Black/African American individuals aged 20 years and over, monthly data from 2000 to 2025. Data are seasonally adjusted and sourced from the U.S. Bureau of Labor Statistics (Current Population Survey).](images/unemployment_rate.png){fig-align="center"}](https://fred.stlouisfed.org/series/CE16OV#)
+
+# Discussion
+
+The unemployment rate for African Americans has historically been higher than that for White Americans.
+
+What does this information by itself tell us about racial discrimination in the U.S. labor market?
+
+# Discussion
+
+### 1. Causality vs. Correlation
+
+- The observed difference in unemployment rates may reflect other factors such as education, age structure, occupation, or region.  
+- To establish causality, we need statistical models that control for these confounding factors.
+
+
+### 2. Non-Sampling Error
+
+- Survey data can include non-sampling errors, which affect data accuracy.
+- These errors arise from issues in data collection, measurement, coverage, or nonresponse, among others.
+
+
+
+### 3. Sampling Error and Statistical Significance
+
+- Even with accurate measurement, survey estimates (like those from the CPS) are based on a **sample**, not the whole population. 
+
+- This introduces sampling error — random variation that makes estimates differ from sample to sample. 
+
+- Statistical significance tests help us decide whether observed differences are too large to be explained by sampling error alone.
+
+# 
+
+## This Course: Using Samples to Learn About Populations
+
+### **Population**
+
+-   Complete set of all individuals or items of interest to the investigator
+
+### **Sample**
+
+-   Subset of the population that is actually observed
+
+### **Sample Size (n)**
+
+-   Number of observations in the sample, typically denoted by *n*
+
+# Examples
+
+### Population
+
+-   All voters in Sweden during the 2025 election\
+-   All employees at a multinational company\
+-   Every household in a city
+
+### Sample
+
+-   1,500 randomly surveyed voters\
+-   A department of 200 employees\
+-   500 households selected for a survey
+
+### Sample Size (n)
+
+-   n = 1,500 voters\
+-   n = 200 employees\
+-   n = 500 households
+
+# In Particular: Use Statistics to Learn About Parameters
+
+### **Parameter**
+
+-   Numerical measure that describes a specific characteristic of a **population**
+
+### **Statistic**
+
+-   Numerical measure that describes a specific characteristic of a **sample**
+
+
+## Examples
+
+### Parameter
+
+-   The true average income of all households in Sweden\
+-   The unemployment rate for the entire U.S. adult population
+
+### Statistic
+
+-   The average income of 2,000 surveyed households\
+-   The unemployment rate from a CPS monthly survey sample
+
+# An Important Distinction
+
+[![Source: Haslwanter, T. (2021). Statistics. In: Hands-on Signal Analysis with Python. Springer, Cham.](images/smapleand%20population.png){width="9.3cm"}](https://link.springer.com/chapter/10.1007/978-3-030-57903-6_7)
+
+
+# Sampling and Nonsampling Error
+
+When we use a sample to learn about a population, the sample will almost never match the population exactly.This difference introduces **two types of errors**:
+
+## 1) Sampling Error
+
+-   Random difference between the sample and the population\
+-   Exists because we observe only part of the population\
+-   **Example:** 
+> Two random samples of 200 voters may show 51% and 48% support, even if the true support is 50%.
+
+-   Decreases as sample size (*n*) grows
+
+\vspace{1em}
+
+-   Sampling error cannot be eliminated, as it is inherent whenever we use a sample.
+
+-   **In this course**, we learn how to quantify it (with standard errors, confidence intervals, and hypothesis tests) and how to reduce it (by increasing the sample size).
+
+# Sampling and Nonsampling Error
+
+## 2) Nonsampling Error
+
+-   Systematic differences due to design or implementation\
+
+-   **Examples:**
+
+    -   **Coverage bias:** a phone survey misses households without phones.\
+    -   **Nonresponse bias:** those who refuse to answer differ (e.g., lower income, younger).\
+    -   **Measurement error:** misreported income or recall errors.\
+    -   **Processing error:** data entry/coding mistakes.
+
+-   Does **not** necessarily shrink with larger *n*\
+
+\vspace{1em}
+
+*Implications:* Increase **n** to reduce **sampling error**; use better **design** (coverage, follow-ups, weighting, validation) to reduce **nonsampling error**.
+
+# The 1936 Literary Digest Poll
+
+-   *Literary Digest* magazine conducted the **largest presidential poll** in U.S. history.\
+-   **10 million ballots mailed**, about **2.4 million responses**.
+-   An impressive number, but representing less than a 25% participation rate.
+-   Prediction: **Alf Landon (Republican) will beat Franklin D. Roosevelt (Democrat) with 55% of the vote.**\
+-   Actual outcome: Roosevelt won **62% vs. 38%**.
+
+| Source                         | Roosevelt | Landon |
+|--------------------------------|-----------|--------|
+| **Literary Digest Prediction** | 41%       | 55%    |
+| **Actual Outcome**             | 62%       | 38%    |
+
+# What Went Wrong? Non-sampling Error
+
+## 1. Biased sample
+
+-   The mailing list came from:
+    -   Automobile registration lists\
+    -   Telephone directories\
+    -   Magazine subscription lists
+-   In 1936, these groups were **wealthier and more Republican** than the general population.
+
+\vspace{0.6em}
+
+## 2. Nonresponse Bias
+
+-   Out of 10 million mailed ballots, only 2.4 million responded (\~24%).\
+-   Nonrespondents were systematically different:
+    -   Roosevelt supporters were **less likely to return ballots**.\
+    -   Landon supporters were **more politically active** → more likely to respond.
+
+# What Went Wrong? Non-sampling Error
+
+-   **Sampling error** was small (huge sample size).
+
+-   But, **Nonsampling errors** remains:
+
+    -   **Biased sample:** excluded many poorer households.\
+    -   **Nonresponse bias:** Roosevelt supporters less likely to reply.
+
+------------------------------------------------------------------------
+
+# How to Address These Biases?
+
+-   **Biased sample (coverage bias):**\
+    Use **random sampling** from a complete population frame, where:
+
+    1.  Selecting one individual does not influence the selection of others.\
+    2.  Each individual has the same probability of being chosen.\
+    3.  Every possible sample of size *n* has the same chance of selection.\
+
+    -   Example: assign each household an ID number and use a random number generator (or select every 5th ID).
+
+-   **Nonresponse bias:**\
+    Use **weights** to correct for differences between respondents and nonrespondents.
+
+*Note: Weighting helps, but cannot fully eliminate nonresponse bias --- improving survey design is equally important.*
+
+------------------------------------------------------------------------
+
+# Survey Result (Unweighted)
+
+-   We ask **1,000 people**: *Do you support increasing pension benefits?*\
+-   **Raw result:** **55% say yes** → looks like a majority supports the policy.
+
+------------------------------------------------------------------------
+
+# But Wait...
+
+-   Let's check who was in our sample:
+    -   **40% are age 65+**\
+    -   **60% are under 65**
+-   In reality, the population is:
+    -   **20% age 65+**\
+    -   **80% under 65**
+-   Our sample **overrepresents older adults**, who are more supportive of higher pensions.
+
+------------------------------------------------------------------------
+
+# Applying Weighting
+
+-   Support rates by group:
+
+    -   **65+:** 70% approve\
+    -   **Under 65:** 45% approve
+
+-   Weighted to reflect true population shares:\
+    \[ 0.8 \times 45% + 0.2 \times 70% = 50%\]
+
+-   **Corrected result:** Only about **50% support** --- not a clear majority.
+
+
+# Why Weighting Matters
+
+- **Unweighted:** 55% → seems like majority approval.\
+- **Weighted:** 50% → shows opinions are split.
+
+**Lesson:**\
+- Large surveys can still be biased if groups are misrepresented.\
+- **Weighting rebalances** the sample to reflect the population.\
+- Without weighting, we would draw the wrong policy conclusion.
+
+#
+
+## Weighting: Pros
+
+- Corrects **known sample imbalances** (age, gender, education, region, phone status).
+- Improves **population representativeness** of estimates.
+-   Transparent: can document variables and benchmarks used.
+
+## Weighting: Cons
+
+- Can **increase uncertainty** — some cases count more than others, widening the **margin of error**.  
+- Fixes only **visible imbalances**; hidden biases may remain.  
+- Needs **accurate population data** — old benchmarks can mislead.  
+- Can’t fully fix **poor samples** or **high nonresponse**.
+
+
+# From Description to Causation
+
+-   With a representative, random sample, we can **describe the population**.\
+-   Example: *50% of voters support Party A.*
+
+But what if we want to know: 
+
+- *Did a campaign ad increase support for a party?* 
+
+- *Does a vaccine prevent disease?*
+
+We need more than description → we need **causal inference**.
+
+
+# Example: Polio Vaccine
+
+-   Suppose we want to know if polio vaccince is effective.
+-   we survey parents:
+    -   Ask: *Did you vaccinate your child?*\
+    -   Observe later: *Did your child develop polio?*\
+-   Compare polio rates between vaccinated and unvaccinated children.
+
+Question: Would this procedure...\
+(a) Overstate vaccine effectiveness\
+(b) Correctly identify effectiveness\
+(c) Understate vaccine effectiveness
+
+# The Problem: Confounding
+
+-   Parents who vaccinate may differ systematically from those who don't.\
+-   Example:
+    -   Wealthier families more likely to vaccinate.\
+    -   Wealthier families also live in cleaner environments → lower polio risk anyway.
+-   **Confounder:**
+    -   A factor that influences both treatment (vaccination) and outcome (polio).\
+    -   Creates **false correlation** that masks the true causal effect.
+
+------------------------------------------------------------------------
+
+# Lesson
+
+-   **Weighting** fixes observed imbalances (age, gender, region, education).\
+-   But it cannot fix **unobserved confounders** (wealth, hygiene, motivation).
+
+Therefore:
+
+- To identify **causal effects**, researchers use **causal inference methods** 
+- To measure causal effects, we need **1. randomized experiments** or when experiments are not feasible, **2. quasi-experiments**. 
+
+# Solution: Randomized Experiment
+
+-   Instead of relying on survey responses → conduct an experiment.\
+-   **Randomly assign** children into two groups:
+    -   **Treatment group:** receive the vaccine\
+    -   **Control group:** receive a placebo\
+-   Because assignment is random, groups are equal (on average).\
+-   Any difference in polio rates must be caused by the vaccine.
+
+------------------------------------------------------------------------
+
+# Step 1: Random Assignment
+
+-   Addresses the problem of **confounding**.\
+-   Equalizes both observed and unobserved characteristics across groups.\
+-   Ensures that treatment is the only systematic difference.
+
+------------------------------------------------------------------------
+
+# Step 2: Placebo Effect
+
+-   **Problem:** Knowing you received the vaccine may change behavior or reporting.\
+
+-   **Solution:** Subjects are blind.
+
+    -   Families don't know whether their child got vaccine or placebo.\
+
+    -   Prevents psychological and behavioral bias.
+
+# Step 3: Experimenter Bias
+
+-   **Problem:** Researchers might treat groups differently if they know.\
+-   **Solution:** Experimenters are blind.
+    -   They don't know which children are in which group.\
+-   Prevents **measurement and evaluation bias**.
+
+# Visualizing the Process
+
+![](images/output%20(17).png)
+
+# The Gold Standard
+
+-   **Randomized, double-blind experiments** are the *gold standard* for causal inference.\
+-   Why? They address **all major sources of bias**:
+    -   Confounding (random assignment)\
+    -   Placebo effects (subjects blind)\
+    -   Researcher bias (experimenters blind)
+
+\vspace{0.5em}
+
+**Example:** Studies show sugar does *not* make children hyperactive.\
+[Video: Sugar and Kids](http://www.youtube.com/watch?v=mkr9YsmrPAI)
+
+# From Correlation to Causation
+
+-   We saw: **African Americans have higher unemployment rates than White Americans**.
+
+    ![](images/unemployment_rate.png){width="238"}
+    
+    
+
+-   But does this gap prove **racial discrimination**?
+
+    -   Not necessarily.
+    -   Could reflect **education, geography, industry, age, etc.**
+
+-   We need a way to **isolate the effect of race** itself.
+
+------------------------------------------------------------------------
+
+# The Problem with Observational Data
+
+-   Researchers cannot observe everything employers see.\
+-   Example: two workers who look "similar" in data may not look the same to employers.\
+-   Any observed gap could be due to **unobserved confounders**.
+
+------------------------------------------------------------------------
+
+# The Solution: Randomization
+
+-   To establish **causality**, we need to hold everything constant **except race**.\
+-   How can we do that?
+    -   Use a **field experiment** with random assignment.
+-   This is exactly what Bertrand & Mullainathan (2004, AER) did.
+
+------------------------------------------------------------------------
+
+# Field Experiment: Design
+
+## Are Emily and Greg more employable than Lakisha And Jamal? A field experiment on labor market discrimination
+
+-   Sent fictitious résumés to employers in Chicago and Boston.\
+
+-   Randomly varied only the **names**:
+
+    -   White-sounding: *Emily Walsh, Greg Baker*\
+    -   African-American-sounding: *Lakisha Washington, Jamal Jones*
+
+-   Because of random assignment, résumés are **identical on average**.\
+
+-   Any difference in callback rates = **causal effect of race perception**.
+
+# Step 1: Randomized Treatment
+
+-   Randomization: Each résumé is identical on average.\
+-   Treatment = **race perception** (signaled by name).\
+-   Ensures that the only systematic difference is whether the résumé has a White- or African-American-sounding name.\
+-   Any difference in callback rates = causal effect of perceived race.
+
+------------------------------------------------------------------------
+
+# Step 2: Placebo (Subjects Blind)
+
+-   In medical trials, subjects may change behavior if they know treatment status.\
+-   Here: Employers are **blind** to the experiment.
+    -   They think they are reviewing real résumés.\
+    -   They don't know names were randomly assigned.\
+-   Prevents a "placebo effect" on the demand side.
+
+------------------------------------------------------------------------
+
+# Step 3: Experimenter Bias
+
+-   In medical trials, researchers may unconsciously influence outcomes.\
+-   Here: Researchers never interact with employers.
+    -   Callbacks are recorded automatically.\
+    -   No scope for researchers to influence hiring decisions.\
+-   Prevents **experimenter bias**.
+
+------------------------------------------------------------------------
+
+# Findings
+
+![](images/Screenshot%202025-09-30%20at%2000.12.11.png){width="327"}
+
+-   Résumés with White-sounding names received \~50% more callbacks.
+-   This shows **evidence of racial bias** in U.S. hiring.
+
+------------------------------------------------------------------------
+
+# Why Not Always Use Randomized Experiments?
+
+-   **Ethical concerns**\
+    Cannot deny life-saving vaccines to control groups.\
+
+-   **Practical constraints**\
+    RCTs are expensive, time-consuming, and logistically complex.\
+
+-   **External validity**\
+    RCTs may not reflect real-world uptake or behavior.\
+
+
+
+**Example:** We cannot randomly assign people to:\
+
+-   Smoke vs. not smoke\
+
+-   Retire early vs. retire late
+
+**But...:** When RCTs are infeasible, we can use  **quasi-experimental methods** to provide causal evidence.
+
+------------------------------------------------------------------------
+
+# Observational Data
+
+-   In economics and social sciences, we often rely on **observational data**.\
+-   **observational data:** Data that do not come from a randomized experiment.
+-   Problem: Confounders make it difficult to separate cause from correlation.\
+-   Solution: Use **quasi-experimental methods**:
+    -   Difference-in-Differences (DiD)\
+    -   Regression Discontinuity (RDD)\
+    -   Instrumental Variables (IV)
+
+These methods approximate the logic of randomization.
+
+# Example
+
+## [Real-world Effectiveness of the Influenza Vaccine in Young Children](https://www.nber.org/system/files/working_papers/w33856/w33856.pdf?utm_source=chatgpt.com)
+
+**Anderson, Dobkin, Gorry & Tseng (2025, NBER WP 33856)**
+
+-   Research question:\
+    **Does influenza vaccination reduce children's health care use?**
+
+-   Setting: U.S. childhood influenza vaccination program.\
+
+-   Data: Administrative health records linked with vaccination data.\
+
+-   Challenge: Vaccination is **not random** → families who vaccinate differ from those who don't.
+
+------------------------------------------------------------------------
+
+# Why RCTs Cannot Answer This Research Question "well"
+
+-   **Policy relevance:**\
+    RCTs usually measure **lab-confirmed influenza cases**.\
+    Policymakers need evidence on **doctor visits, ER use, hospitalizations, and costs**.
+
+-   **Sample size & rare outcomes:**\
+    RCTs are typically too small to detect effects on **rare but costly events** (e.g. hospitalizations).\
+
+-   **Ethical constraints:**\
+    Cannot ethically randomize by denying vaccines to children.
+
+-   **Compliance problems:**\
+    Parents may drop out, refuse treatment, or find vaccines outside the trial → undermines clean randomization.
+
+-   **External validity:**\
+    Trial settings may not reflect **real-world conditions** (different access, uptake, or healthcare behavior).
+
+------------------------------------------------------------------------
+
+*→ Therefore, we need a **quasi-experimental design** using observational data that mimics randomization.*
+
+# Identification Strategy (The Idea)
+
+-   We want to know: *Does the flu vaccine really reduce doctor and hospital visits?*\
+-   Problem: Parents who choose vaccination may be **different** (healthier, richer, more careful).\
+-   So if we just compare vaccinated vs. unvaccinated kids → results are **biased**.
+
+**The trick (instrumental variable):**\
+- Some children have their yearly doctor check-up **during flu season**.
+
+-   They are much more likely to get the flu shot, just because of the timing.
+
+-   This gives us something "close to random" → like nature's experiment.
+
+------------------------------------------------------------------------
+
+![](images/Screenshot%202025-10-01%20at%2016.26.37.png){fig-align="left" width="622"}
+
+------------------------------------------------------------------------
+
+![](images/Screenshot%202025-10-01%20at%2016.26.46.png){fig-align="center" width="622"}
+
+------------------------------------------------------------------------
+
+# How Identification Works (Step by Step)
+
+1.  **Birth month decides check-up timing**
+    -   Example:
+        -   Kids born in October usually see the doctor in October (flu season).\
+        -   Kids born in April usually see the doctor in April (no flu shots available).
+2.  **This timing is basically random**
+    -   Parents don't control when the child was born in order to match flu season.\
+    -   So, the difference is not about "better parents" or "healthier kids".
+3.  **Result:**
+    -   Kids with check-ups in flu season get vaccinated more often.\
+    -   We can compare their outcomes with kids whose check-ups happen outside flu season.
+
+Any difference in doctor/ER visits between these groups can be explained by **the vaccine itself**.
+
+------------------------------------------------------------------------
+
+![](images/Screenshot%202025-10-01%20at%2016.27.28.png){fig-align="center"}
+
+------------------------------------------------------------------------
+
+![](images/Screenshot%202025-10-01%20at%2016.27.37.png)
+
+# Findings
+
+-   **Doctor visits:**
+    -   Vaccination ↓ influenza visits by \~2.1 per 100 children.\
+    -   ↓ influenza-like illness (ILI) visits by \~1.9 per 100.
+
+**Takeaway:** Vaccination has **larger real-world effects** on healthcare usage.

@@ -1,0 +1,1009 @@
+---
+title: "Economics Statistics - Lecture 5"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+fontsize: 9pt   # or 10pt, 11pt, 12pt
+---
+
+#
+
+![This random variable assigns numeric values to the random experiment of fipping a fair coin once: Heads is assigned 1 and Tails 0.](images/randomvariable.png){fig-align="center" width="8.3cm"}
+
+
+# Random Variables
+
+> A random variable is neither **random** nor a **variable**.
+
+# 
+
+### Definition
+
+A **Random Variable (RV)**, denoted by $X$,\
+is a **fixed function** that assigns a **numerical value** to each basic outcome of a random experiment.
+
+### Realization
+
+A **realization**, denoted by $x$,\
+is a particular numeric value that the RV could take.\
+We write $\{X = x\}$ to refer to the event\
+that the random variable $X$ takes on value $x$.
+
+### Support (Support Set)
+
+The **support set** of a random variable is\
+the set of **all possible realizations** it can take.
+
+------------------------------------------------------------------------
+
+## Example: Coin Flip Random Variable
+
+A single coin is flipped once.
+
+Let $$
+X =
+\begin{cases}
+1, & \text{if Heads occurs} \\
+0, & \text{if Tails occurs}
+\end{cases}
+$$
+
+-   Each time you flip the coin, the **random variable** is $X$.
+
+-   The **realization** is the *observed* value (either 0 or 1).
+
+-   The **support** is $\{0, 1\}$.
+
+------------------------------------------------------------------------
+
+### Multiple Choice
+
+Which of these is a *realization* of the Coin Flip RV?
+
+(a) Tails\
+(b) 2\
+(c) 0\
+(d) Heads\
+(e) 1/2
+
+------------------------------------------------------------------------
+
+What is the *support set* of the Coin Flip RV?
+
+(a) $\{ \text{Heads}, \text{Tails} \}$\
+(b) 1/2\
+(c) 0\
+(d) $\{0, 1\}$\
+(e) 1
+
+------------------------------------------------------------------------
+
+Let $X$ denote the Coin Flip RV. What is $P(X = 1)$?
+
+(a) 0\
+(b) 1\
+(c) 1/2\
+(d) Not enough information to determine
+
+------------------------------------------------------------------------
+
+**Answer Summary**
+
+-   Realizations: 0 or 1\
+-   Support set: {0, 1}\
+-   $P(X = 1) = 1/2$
+
+------------------------------------------------------------------------
+
+## Notation
+
+-   Use **capital letters** for random variables: $X, Y, Z$
+
+-   Use **lowercase letters** for their realizations: $x, y, z$
+
+## Intuition
+
+A random variable is like a **machine**: it takes a random outcome as input and **produces a number** as output.
+
+The function itself is **deterministic**, but the inputs are random, so the outputs appear random.
+
+## Why Random Variables?
+
+They let us **abstract away from context**.\
+Different random experiments can have the same structure:
+
+-   Flipping a fair coin\
+-   Drawing a ball from a basket with 5 red and 5 blue balls
+
+By defining an RV (e.g., $X = 1$ for "red" or "heads"), we can study both using **the same mathematical framework**.
+
+
+# Two Kinds of Random Variables
+
+## Discrete Random Variables (RVs)
+
+-   Have **countable** support sets
+    -   Examples: `{0, 1, 2}`, `{..., -2, -1, 0, 1, 2, ...}`\
+    -   Common examples:
+        -   Number of heads in coin tosses\
+        -   Number of customers in a queue
+
+## Continuous Random Variables (RVs)
+
+-   Have **uncountably infinite** support sets
+    -   Examples: `[0, 1]` (closed interval), $`ℝ`$ (real numbers)\
+    -   Common examples:
+        -   Height of individuals\
+        -   Time to complete a task
+
+# 
+
+> Discrete Random Variables I
+
+# Probability Mass Function (pmf)
+
+-   A **pmf** is a function that gives the probability that a **discrete random variable** $X$ takes a specific value:
+
+$$ p(x) = P(X = x)$$
+
+-   For any realization $x$ in the **support set** of $X$:
+    -   Plug in a value $x$
+    -   Get out a probability $p(x)$
+-   The pmf must satisfy:
+    -   $0 \leq p(x) \leq 1$
+    -   $\sum p(x) = 1$
+
+# 
+
+## Probability Mass Function (PMF) for Coin Flip RV
+
+Let the random variable $X$ represent the outcome of a single coin flip:
+
+$$X =
+\begin{cases}
+0, & \text{if Tails} \\
+1, & \text{if Heads}
+\end{cases}$$
+
+### Probability Mass Function
+
+$$
+P(X = 0) = \frac{1}{2}, \quad P(X = 1) = \frac{1}{2}
+$$
+
+```{r}
+#| echo: false
+#| fig-cap: "PMF for Coin Flip Random Variable"
+#| fig-width: 3
+#| fig-height: 2
+library(ggplot2)
+coin_pmf <- data.frame(x=c(0,1), p=c(0.5,0.5))
+ggplot(coin_pmf, aes(x=factor(x), y=p)) +
+  geom_segment(aes(xend=factor(x), yend=0)) +
+  geom_point(size=4, color="steelblue") +
+  ylim(0,1) +
+  labs( title = "Probability Mass Function (PMF) for Coin Flip Random Variable", x = "x (Outcome)", y = "P(X = x)" ) +
+  theme_minimal(base_size=9)
+```
+
+# Cumulative Distribution Function (CDF)
+
+The definition of the CDF is the same for **discrete** and **continuous** random variables.
+
+The **Cumulative Distribution Function (CDF)** gives the probability that a random variable $X$\
+does not exceed a specified threshold $x_0$, as a function of $x_0$:
+
+$$F(x_0) = P(X \le x_0)$$
+
+# Discrete Random Variables: Sum the PMF to Get the CDF
+
+For a **discrete random variable**, the CDF is obtained by summing the PMF up to the threshold $x_0$:
+
+$$F(x_0) = \sum_{x \le x_0} p(x)$$
+
+**Why?**
+
+The events $\{X = x\}$ are **mutually exclusive**,\
+so we sum their probabilities to get the probability of their union for all $x \le x_0$:
+
+$$
+F(x_0) = P(X \le x_0)
+       = P\!\left( \bigcup_{x \le x_0} \{X = x\} \right)
+       = \sum_{x \le x_0} P(X = x)
+       = \sum_{x \le x_0} p(x)
+$$
+
+**Important!**
+
+-   The threshold $x_0$ can be **any real number**.\
+-   It does **not** have to be in the **support** of $X$!
+
+# Probability Mass Function (PMF) and Cumulative Distribution Function (CDF)
+
+![](images/cdf.png){fig-align="center" width="8.3cm"}
+
+# Properties of Cumulative Distribution Functions (CDFs)
+
+These properties hold for both **discrete** and **continuous** random variables.
+
+1.  $\displaystyle \lim_{x_0 \to \infty} F(x_0) = 1$
+
+2.  $\displaystyle \lim_{x_0 \to -\infty} F(x_0) = 0$
+
+3.  Non-decreasing:\
+    If $x_0 < x_1$, then $F(x_0) \le F(x_1)$
+
+
+Since $F(x_0) = P(X \le x_0)$, we also have:
+
+$$
+0 \le F(x_0) \le 1 \quad \text{for all } x_0
+$$
+
+# 
+
+## Bernoulli Random Variable
+
+# Bernoulli Random Variable
+*(Generalization of a Coin Flip)*
+
+### Support Set
+
+$$
+\{0, 1\} \quad \text{where } 1 = \text{“success”}, \; 0 = \text{“failure”}
+$$
+
+### Probability Mass Function (PMF)
+
+$$
+p(0) = 1 - p, \quad p(1) = p
+$$
+
+### Cumulative Distribution Function (CDF)
+
+$$
+F(x_0) =
+\begin{cases}
+0, & x_0 < 0 \\
+1 - p, & 0 \le x_0 < 1 \\
+1, & x_0 \ge 1
+\end{cases}
+$$
+
+# Expected Value (Expectation)
+
+### Definition
+
+For a discrete random variable $X$, the **expected value** is:
+
+$$
+E[X] = \sum_{\text{all } x} x \, p(x)
+$$
+
+It represents the **probability-weighted average** of all possible realizations of $X$.
+
+### Notation
+
+We sometimes write $\mu$ as shorthand for $E[X]$.
+
+### Example: Average Winnings per Coin Flip
+
+If the realizations of the **coin-flip random variable** were **payoffs**, how much would you expect to win per play in the long run?
+
+$$
+X =
+\begin{cases}
+\$0, & \text{Tails (with probability } 1 - p) \\
+\$1, & \text{Heads (with probability } p)
+\end{cases}
+$$
+
+Then:
+
+$$
+E[X] = 0 \times (1 - p) + 1 \times p = p
+$$
+
+Interpretation: - If you played this game many times, you'd win **\$p on average per play**\
+- i.e., the expected value represents the **long-run average payoff**.
+
+# Expected Value of a Bernoulli Random Variable
+
+Let the Bernoulli random variable $X$ be defined as:
+
+$$
+X =
+\begin{cases}
+0, & \text{Failure with probability } 1 - p \\
+1, & \text{Success with probability } p
+\end{cases}
+$$
+
+The expected value of $X$ is:
+
+$$
+E[X] = \sum_{\text{all } x} x \, p(x)
+$$
+
+Substituting the possible outcomes:
+
+$$
+E[X] = 0 \times (1 - p) + 1 \times p = p
+$$
+
+> **Interpretation:**\
+> The expected value of a Bernoulli random variable equals its **success probability** $p$.
+
+# Your Turn: Calculate an Expected Value
+
+Let $X$ be a discrete random variable with support set $\{1, 2, 3\}$, where:
+
+-   $p(1) = \frac{1}{3}$\
+-   $p(2) = \frac{1}{3}$\
+-   $p(3) = \frac{1}{3}$
+
+Calculate the expected value $E[X]$:
+
+# 
+
+$$
+E[X] = \sum_x x \cdot p(x) = 1 \cdot \frac{1}{3} + 2 \cdot \frac{1}{3} + 3 \cdot \frac{1}{3} = 2
+$$
+
+# Random Variables and Parameters
+
+**Notation:** $X \sim \text{Bernoulli}(p)$
+
+-   This means that $X$ is a **Bernoulli random variable**.
+-   It has:
+    -   $P(X = 1) = p$\
+    -   $P(X = 0) = 1 - p$
+-   The tilde symbol "$\sim$" is read as "**distributes as**".
+
+**Parameter**
+
+-   A **parameter** is any constant that appears in the definition of a random variable.
+-   In this case, the parameter is $p$.
+
+# Constants vs Random Variables
+
+This is a crucial distinction that students often miss:
+
+## Random Variables
+
+-   Suppose $X$ is a random variable (RV): the values it takes are **random**
+-   A function $g(X)$ of a RV is itself a **random variable**
+
+## Constants
+
+-   $\mathbb{E}[X]$ is a **constant** (you should convince yourself of this)
+-   **Realizations** $x$ are constants --- what is random is **which** realization occurs
+-   **Parameters** are constants (e.g., $p$ in a Bernoulli distribution)
+-   **Sample size** $n$ is a constant
+
+# 
+
+## The St. Petersburg Game
+
+# How Much Would You Pay?
+
+Imagine a game with a **fair coin**:
+
+-   The coin is tossed repeatedly until the **first heads** appears
+-   If the **first heads** appears on the $x$-th toss, you receive a prize of **$2^{x}$**
+-   The game **stops** after the first heads
+
+**Example payouts:**
+
+-   1st toss = heads → \$2\
+-   2nd toss = tails, then heads → \$4\
+-   3rd toss = tails, tails, then heads → \$8\
+-   and so on...
+
+**Question:**\
+How much would you be **willing to pay** to play this game?
+
+# 
+
+## $X$ = Trial Number of First Head
+
+|   $x$    |  $2^x$   |  $p(x)$  | $2^x \cdot p(x)$ |
+|:--------:|:--------:|:--------:|:----------------:|
+|    1     |    2     |  $1/2$   |        1         |
+|    2     |    4     |  $1/4$   |        1         |
+|    3     |    8     |  $1/8$   |        1         |
+| $\vdots$ | $\vdots$ | $\vdots$ |     $\vdots$     |
+|   $n$    |  $2^n$   | $1/2^n$  |        1         |
+| $\vdots$ | $\vdots$ | $\vdots$ |     $\vdots$     |
+
+**Expected Value:**
+
+$$
+\mathbb{E}[Y] = \sum_{x=1}^{\infty} 2^x \cdot \frac{1}{2^x} = 1 + 1 + 1 + \dots = \infty
+$$
+
+The expected value **diverges** --- leading to the **St. Petersburg paradox**.
+
+# 
+
+Functions of Random Variables are Themselves Random Variables
+
+# Example: $X \sim \text{Bernoulli}(p)$, $Y = (X + 1)^2$
+
+Let $X$ be a Bernoulli random variable with parameter $p$, and define a new random variable:
+
+-   $Y = (X + 1)^2$
+
+### Support Set for $Y$:
+
+If $X \in \{0, 1\}$, then:
+
+$$
+Y \in \{(0 + 1)^2, (1 + 1)^2\} = \{1, 4\}
+$$
+
+### Probability Mass Function for $Y$:
+
+$$
+p_Y(y) =
+\begin{cases}
+1 - p & \text{if } y = 1 \\
+p & \text{if } y = 4 \\
+0 & \text{otherwise}
+\end{cases}
+$$
+
+### Expected Value of $Y$:
+
+$$
+\mathbb{E}[Y] = \sum_{y \in \{1, 4\}} y \cdot p_Y(y) = 1 \cdot (1 - p) + 4 \cdot p = 1 + 3p
+$$
+
+# Example: $X \sim \text{Bernoulli}(p)$, $Y = (X + 1)^2$
+
+Let $g(X) = (X + 1)^2$. Then:
+
+-   $\mathbb{E}[g(X)] = \mathbb{E}[(X + 1)^2]$
+
+We already showed:
+
+$$
+\mathbb{E}[Y] = \sum_{y \in \{1, 4\}} y \cdot p_Y(y) = 1 \cdot (1 - p) + 4 \cdot p = 1 + 3p
+$$
+
+Now compare to:
+
+$$
+g(\mathbb{E}[X]) = (\mathbb{E}[X] + 1)^2 = (p + 1)^2 = 1 + 2p + p^2
+$$
+
+### Conclusion:
+
+In general:
+
+$$
+\mathbb{E}[g(X)] = 1 + 3p \ne 1 + 2p + p^2 = g(\mathbb{E}[X])
+$$
+
+This shows that:
+
+> $\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$
+
+# Expected Value of a Function
+
+```{=tex}
+\begin{center}
+\Huge
+$\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])$  
+\bigskip
+
+\large
+(Expected value of function $\ne$ function of expected value)
+\end{center}
+```
+# Expectation of a Function of a Discrete RV
+
+Let $X$ be a discrete random variable and $g$ be a function. Then:
+
+$$
+\mathbb{E}[g(X)] = \sum_{\text{all } x} g(x) \cdot p(x)
+$$
+
+This formula gives the expected value of a function of a random variable.
+
+\bigskip
+
+This is exactly how we proceeded in the **St. Petersburg Game** example.
+
+# Calculate $\mathbb{E}[X^2]$
+
+Let $X$ have support $\{-1, 0, 1\}$, with equal probabilities:
+
+-   $p(-1) = p(0) = p(1) = \frac{1}{3}$
+
+------------------------------------------------------------------------
+
+### Expected Value of $X^2$:
+
+$$
+\mathbb{E}[X^2] = \sum_{x \in \{-1, 0, 1\}} x^2 \cdot p(x)
+= (-1)^2 \cdot \frac{1}{3} + 0^2 \cdot \frac{1}{3} + 1^2 \cdot \frac{1}{3}
+= \frac{1}{3} + 0 + \frac{1}{3} = \frac{2}{3}
+$$
+
+Therefore, $\mathbb{E}[X^2] = \frac{2}{3} \approx 0.67$
+
+# A Crucial Exception
+
+In general:
+
+$$
+\mathbb{E}[g(X)] \ne g(\mathbb{E}[X])
+$$
+
+But there is a **special case** where this **does** hold:
+
+### If $g(X)$ is a linear function
+
+# Example: Linearity of Expectation
+
+Let $X \sim \text{Bernoulli}\!\left(\tfrac{1}{3}\right)$ and define $Y=g(x)= 3X + 2$.
+
+| $X$ | $Y=g(x) = 3X + 2$ | $P(X)$ |
+|:---:|:-------------:|:------:|
+| 0 | 2 | $\tfrac{2}{3}$ |
+| 1 | 5 | $\tfrac{1}{3}$ |
+
+
+We first compute:
+
+$$
+\mathbb{E}[X] = 0 \cdot \tfrac{2}{3} + 1 \cdot \tfrac{1}{3} = \tfrac{1}{3}
+$$
+
+Then find $\mathbb{E}[Y]$ directly:
+
+$$
+\mathbb{E}[Y=g(x)] = 2 \cdot \tfrac{2}{3} + 5 \cdot \tfrac{1}{3} 
+= \tfrac{4 + 5}{3} = 3
+$$
+
+Now compute the transformation at the mean:
+
+$$
+g(\mathbb{E}[X]) = 3 \cdot \tfrac{1}{3} + 2 = 3
+$$
+---
+#
+
+Therefore:
+
+$$
+\mathbb{E}[Y] = g(\mathbb{E}[X])
+$$
+
+and, in general,
+
+$$
+\mathbb{E}[a + bX] = a + b\,\mathbb{E}[X].
+$$
+
+
+
+# Proof: Linearity of Expectation (Discrete RV)
+
+Let $X$ be a discrete random variable, and let $a, b$ be constants.
+
+We want to prove:
+
+$$
+\mathbb{E}[a + bX] = a + b \cdot \mathbb{E}[X]
+$$
+
+### Proof:
+
+$$
+\mathbb{E}[a + bX] = \sum_{\text{all } x} (a + bx) \cdot p(x)
+$$
+
+$$
+= \sum_x a \cdot p(x) + \sum_x b x \cdot p(x)
+$$
+
+$$
+= a \cdot \sum_x p(x) + b \cdot \sum_x x \cdot p(x)
+$$
+
+$$
+= a + b \cdot \mathbb{E}[X]
+$$
+
+
+# Reminder!
+
+In a **sample (deterministic case)**, we measure how values vary around their average:
+
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i
+$$
+
+and the **sample variance** is
+
+$$
+s^2 = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2
+$$
+
+
+Now, when we move from **observed data** to a **random variable** $X$:
+
+- The “average” $\bar{x}$ becomes the **expected value** $\mathbb{E}[X]$
+- The “average over data” becomes the **expectation over possible outcomes**
+
+So, expectations **replace averages** in probability theory.
+
+
+
+
+# 
+
+Variance and Standard Deviation of a RV
+
+# Variance and Standard Deviation of a Random Variable
+
+Before we move to random variables, recall from the **deterministic case** (data samples):
+
+$$
+S^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar x)^2
+$$
+$$
+\sigma^2 = \frac{1}{n}\sum_{i=1}^n (x_i - \mu)^2
+$$
+
+This measures **how far individual values** are from their mean $\bar{x}$.
+
+
+Now, for a **random variable** $X$, we take the same idea but replace the average over data with the **expected value**:
+
+### Variance
+
+$$
+\sigma^2 = \text{Var}(X) = \mathbb{E}[(X - \mu)^2] = \mathbb{E}[(X - \mathbb{E}[X])^2]
+$$
+
+### Standard Deviation
+
+$$
+\sigma = \sqrt{\sigma^2} = \text{SD}(X)
+$$
+
+It measures the **spread** of a random variable around its mean in the long run —  
+the probabilistic equivalent of sample dispersion.
+
+# Key Point
+
+Variance and standard deviation are **expectations of functions of a random variable**.
+
+This means:
+
+1.  Variance and standard deviation are **constants**, not random variables.\
+2.  You can **derive properties** of variance and standard deviation by using the same rules and facts you already know about **expected values**.
+
+# How to Calculate Variance for a Discrete Random Variable
+
+Remember: variance is just the expectation of a function of $X$!
+
+Remeber $\mathbb{E}[X] = \sum_x x \cdot p(x)$
+
+Then:
+
+$$\text{Var}(X) = \mathbb{E}[(X - \mu)^2] = \sum_x (x - \mu)^2 \cdot p(x)$$
+
+### Shortcut Formula:
+
+$$\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$$
+
+This is often easier to compute in practice, especially for **discrete RVs** with simple support.
+
+We will prove this in the future slides.
+
+
+# Proof: $\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$
+
+$$
+\text{Var}(X) = \mathbb{E}[(X - \mathbb{E}[X])^2]
+$$
+
+### Step 1. Expand the square
+
+$$
+(X - \mathbb{E}[X])^2 = X^2 - 2X\mathbb{E}[X] + (\mathbb{E}[X])^2
+$$
+
+### Step 2. Take expectations of both sides
+
+$$
+\mathbb{E}[(X - \mathbb{E}[X])^2] 
+= \mathbb{E}[X^2] - 2\mathbb{E}[2X\mathbb{E}[X]] + (\mathbb{E}[X])^2
+$$
+
+### Step 3. Simplify the middle term
+
+Because $\mathbb{E}[X]$ is a constant:
+
+$$
+\mathbb{E}[2X\mathbb{E}[X]] = 2\mathbb{E}[X]\mathbb{E}[X]=2(\mathbb{E}[X])^2
+$$
+
+
+$$
+\text{Var}(X) = \mathbb{E}[X^2] - 2(\mathbb{E}[X])^2 + (\mathbb{E}[X])^2
+$$
+
+### Step 4. Combine like terms
+
+$$
+\boxed{\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2}
+$$
+
+
+
+
+
+# Example: Variance of $X \sim \text{Bernoulli}\left(\frac{1}{2}\right)$
+
+### First approach: Use Definition of Variance
+
+Let $X$ take values $\{0, 1\}$ with $P(X = 1) =\frac{1}{2}$ and $P(X = 0) = \frac{1}{2}$
+
+-   Compute the mean:\
+    $$\mathbb{E}[X] = 0 \cdot \frac{1}{2} + 1 \cdot \frac{1}{2} = \frac{1}{2}$$
+
+-   Compute variance:\
+    $$\text{Var}(X) = \sum_x (x - \mu)^2 \cdot p(x)
+    = (0 - \tfrac{1}{2})^2 \cdot \tfrac{1}{2} + (1 - \tfrac{1}{2})^2 \cdot \tfrac{1}{2}$$
+
+    $$= \tfrac{1}{4} \cdot \tfrac{1}{2} + \tfrac{1}{4} \cdot \tfrac{1}{2}
+    = \tfrac{1}{8} + \tfrac{1}{8} = \tfrac{1}{4}$$
+
+## Alternative solution: Use Shortcut Formula
+
+-   $\mathbb{E}[X^2] = 0^2 \cdot \tfrac{1}{2} + 1^2 \cdot \tfrac{1}{2} = \tfrac{1}{2}$\
+-   $(\mathbb{E}[X])^2 = \left(\tfrac{1}{2}\right)^2 = \tfrac{1}{4}$
+
+Then:
+
+$$\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2 = \tfrac{1}{2} - \tfrac{1}{4} = \tfrac{1}{4}$$
+
+Both methods agree: $\text{Var}(X) = \frac{1}{4}$
+
+
+
+# Variance of Bernoulli($p$): Shortcut Formula
+
+Let $X \sim \text{Bernoulli}(p)$. We'll compute $\text{Var}(X)$ using the shortcut method.
+
+### Step 1: Compute $\mathbb{E}[X]$
+
+$$
+\mathbb{E}[X] = \sum_{x \in \{0, 1\}} x \cdot p(x) = (1 - p) \cdot 0 + p \cdot 1 = p
+$$
+
+### Step 2: Compute $\mathbb{E}[X^2]$
+
+Since $X^2 = X$ for $X \in \{0, 1\}$:
+
+$$
+\mathbb{E}[X^2] = \sum_{x \in \{0, 1\}} x^2 \cdot p(x) = 0^2 \cdot (1 - p) + 1^2 \cdot p = p
+$$
+
+### 🔹 Step 3: Combine via Shortcut Formula
+
+$$
+\text{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2 = p - p^2 = p(1 - p)
+$$
+
+Therefore, $\text{Var}(X) = p(1 - p)$
+
+# Variance of a Linear Transformation
+
+Let $X$ be a random variable and consider a linear transformation $Y = a + bX$.
+
+We want to show:
+
+$$
+\text{Var}(a + bX) = b^2 \cdot \text{Var}(X)
+$$
+
+### Derivation:
+
+$$
+\begin{aligned}
+\text{Var}(a + bX) &= \mathbb{E} \left[ \left( a + bX - \mathbb{E}[a + bX] \right)^2 \right] \\
+&= \mathbb{E} \left[ \left( a + bX - (a + b\mathbb{E}[X]) \right)^2 \right] \\
+&= \mathbb{E} \left[ \left( bX - b\mathbb{E}[X] \right)^2 \right] \\
+&= \mathbb{E} \left[ b^2 (X - \mathbb{E}[X])^2 \right] \\
+&= b^2 \cdot \mathbb{E} \left[ (X - \mathbb{E}[X])^2 \right] \\
+&= b^2 \cdot \text{Var}(X)
+\end{aligned}$$
+
+**Key Point:** Variance is based on **expectation**, and **expectation is linear**, so constant shifts don't affect variance --- only scaling does.
+
+# Variance and SD Are NOT Linear
+
+Unlike expectation, **variance and standard deviation are not linear** functions.
+
+### Key Formulas for Linear Transformations:
+
+-   Variance: $$
+    \text{Var}(a + bX) = b^2 \cdot \text{Var}(X)
+    $$
+
+-   Standard Deviation: $$
+    \text{SD}(a + bX) = |b| \cdot \text{SD}(X)
+    $$
+
+Reminder: **Shifting (**$a$) has no effect on spread. **Scaling (**$b$) changes spread!
+
+# From Bernoulli to Binomial
+
+We have already seen the **Bernoulli distribution**, where:
+
+-   A single trial results in either **success (1)** or **failure (0)**
+
+### 🔹 Bernoulli($p$) Recap:
+
+-   **Parameter:** $p \in [0, 1]$
+-   **Support:** $\{0, 1\}$
+-   **PMF:**\
+    $$
+    P(X = x) = \begin{cases}
+    p & \text{if } x = 1 \\
+    1 - p & \text{if } x = 0
+    \end{cases}
+    $$
+-   **Mean:** $\mathbb{E}[X] = p$
+-   **Standard Deviation:** $\text{SD}(X) = \sqrt{p(1 - p)}$
+
+# Binomial Distribution
+
+Let $X$ be the **sum of** $n$ independent Bernoulli($p$) trials. Then:
+
+-   We say: $X \sim \text{Binomial}(n, p)$
+
+### Binomial($n, p$):
+
+-   **Parameters:**\
+    $n$ = number of trials\
+    $p$ = probability of success
+
+-   **Support:** $\{0, 1, 2, \dots, n\}$
+
+-   **PMF:**\
+    $$
+    P(X = x) = \binom{n}{x} p^x (1 - p)^{n - x}
+    $$ 
+
+# Where does the Binomial pmf come from?
+
+**Question**\
+Suppose we flip a fair coin 3 times. What is the probability that we\
+get exactly 2 heads?
+
+**Answer**\
+Three basic outcomes make up this event: $\{\text{HHT}, \text{HTH}, \text{THH}\}$,\
+each has probability $1/8 = 1/2 \cdot 1/2 \cdot 1/2$.\
+Basic outcomes are mutually exclusive, so sum to get:
+
+$$
+\frac{3}{8} = 0.375
+$$
+
+# Where does the Binomial pmf come from?
+
+**Question**\
+Suppose we flip an unfair coin 3 times, where the probability of\
+heads is $1/3$. What is the probability that we get exactly 2 heads?
+
+**Answer**\
+No longer true that all basic outcomes are equally likely, but those\
+with exactly two heads still are:
+
+-   $P(\text{HHT}) = (1/3)(1/3)(1 - 1/3) = 2/27$\
+-   $P(\text{THH}) =(1 - 1/3)(1/3)(1/3) =2/27$\
+-   $P(\text{HTH}) = (1/3)(1 - 1/3)(1/3)=2/27$
+
+Summing gives:
+
+$$
+\frac{6}{27} = \frac{2}{9} \approx 0.22
+$$
+
+# Where does the Binomial pmf come from?
+
+**Starting to see a pattern?**\
+**Question** Suppose we flip an unfair coin 4 times, where the probability of\
+heads is $1/3$. What is the probability that we get exactly 2 heads?
+
+**Answer** Outcomes: HHTT, HTHT, HTTH, THHT, THTH, TTHH
+
+Six equally likely, mutually exclusive\
+basic outcomes make up this event:
+
+$$
+\binom{4}{2} \cdot \left(\frac{1}{3}\right)^2 \left(\frac{2}{3}\right)^2
+$$
+
+$$
+ P(X = x) = \binom{n}{x} p^x (1 - p)^{n - x}
+$$ 
+
+
+# R Commands for Binomial($n$, $p$) RV
+
+### Probability Mass Function (PMF)
+
+`dbinom(x, size, prob)`,\
+where `size` is $n$ and `prob` is $p$
+
+### Cumulative Distribution Function (CDF)
+
+`pbinom(q, size, prob)`,\
+where `q` is $x_0$, `size` is $n$ and `prob` is $p$
+
+### Make Random Draws
+
+`rbinom(n, size, prob)`,\
+where `n` is the number of draws, `size` is $n$, and `prob` is $p$
+
+# 
+
+```{r}
+#| echo: true
+# Set values for x and x0
+x <- 0:10
+x0 <- seq(from = -2, to = 12, by = 0.01)
+
+# Compute the PMF and CDF
+px <- dbinom(x, size = 10, prob = 0.3)     # PMF values
+Fx <- pbinom(x0, size = 10, prob = 0.3)    # CDF values
+
+# Set plotting area to show 2 plots side by side
+par(mfrow = c(1, 2))
+
+# Plot the PMF
+plot(x, px,
+     type = "h",
+     ylab = "p(x)",
+     xlab = "x",
+     main = "Binom(10, 0.3) PMF")
+
+# Plot the CDF
+plot(x0, Fx,
+     type = "l",
+     ylab = "F(x)",
+     xlab = "x₀",
+     main = "Binom(10, 0.3) CDF")
+```
+
+# 
+
+```{r}
+#| echo: false
+ par(mfrow = c(1, 2))
+# Plot the PMF
+plot(x, px,type = "h",
+     ylab = "p(x)",
+     xlab = "x",
+     main = "Binom(10, 0.3) PMF")
+
+# Plot the CDF
+plot(x0, Fx,
+     type = "l",
+     ylab = "F(x)",
+     xlab = "x₀",
+     main = "Binom(10, 0.3) CDF")
+```

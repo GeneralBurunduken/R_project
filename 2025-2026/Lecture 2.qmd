@@ -1,0 +1,470 @@
+---
+title: "Economics Statistics – Lecture 1"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+---
+
+# Types of Variables
+
+### Categorical (Qualitative)
+
+-   **Nominal (no order):** values are labels only
+    -   Examples: eye color, nationality, gender\
+-   **Ordinal (ordered categories):** values have a natural order, but differences are not numeric
+    -   Examples: survey ratings (Poor → Fair → Good → Excellent), education levels
+
+### Numerical (Quantitative)
+
+-   **Discrete (countable values):** only certain numbers are possible
+
+-   Examples: number of siblings, credits taken this semester
+
+-   **Continuous (measurable values):** any value on a real scale is possible
+
+-   Examples: height, weight, exam score percentage
+
+# 
+
+```{r}
+#| echo: true
+library(dplyr)
+library(knitr)
+# Read CSV directly from GitHub
+url <- paste0(
+  "https://raw.githubusercontent.com/khoshghadam/",
+  "Economics-Statisitcs/main/student_toy_data.csv"
+)
+student_data <- read.csv(url)
+```
+
+# 
+
+```{r}
+#| echo: true
+# Quick checks
+student_data %>%
+  select(id, height_cm) %>%
+  head() %>%
+  kable()
+```
+
+# 
+
+```{r}
+library(kableExtra)
+# Frequency table
+student_data %>%
+  mutate(height_cm = round(height_cm)) %>%  # Round to nearest whole number
+  count(height_cm) %>%
+  mutate(relative_frequency = n / sum(n)) %>%
+  rename(frequency = n)  %>%
+  kable() %>%
+  kable_styling(font_size = 5)   # shrink font to fit
+
+```
+
+# 
+
+```{r}
+#| echo: true
+#| results: hide
+library(kableExtra)
+# Frequency table
+student_data %>%
+  mutate(height_cm = round(height_cm)) %>%  # Round to nearest whole number
+  count(height_cm) %>%
+  mutate(relative_frequency = n / sum(n)) %>%
+  rename(frequency = n)  %>%
+  kable() %>%
+  kable_styling(font_size = 5)   # shrink font to fit
+
+```
+
+
+
+# 
+
+```{r}
+library(ggplot2)
+# Prepare frequency table
+freq_table <- student_data %>%
+  mutate(height_cm = round(height_cm)) %>%  # Round to nearest cm
+  count(height_cm) %>%
+  mutate(relative_frequency = n / sum(n)) %>%
+  rename(frequency = n)
+
+# Bar chart of frequencies
+ggplot(freq_table, aes(x = height_cm, y = frequency)) +
+  geom_col(fill = "skyblue", color = "black") +
+  labs(
+    title = "Bar chart",
+    x = "Height (cm)",
+    y = "Frequency"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+# 
+
+```{r}
+#| echo: true
+#| results: hide
+library(ggplot2)
+# Prepare frequency table
+freq_table <- student_data %>%
+  mutate(height_cm = round(height_cm)) %>%  # Round to nearest cm
+  count(height_cm) %>%
+  mutate(relative_frequency = n / sum(n)) %>%
+  rename(frequency = n)
+
+# Bar chart of frequencies
+ggplot(freq_table, aes(x = height_cm, y = frequency)) +
+  geom_col(fill = "skyblue", color = "black") +
+  labs(
+    title = "Bar chart",
+    x = "Height (cm)",
+    y = "Frequency"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+
+
+
+# 
+
+```{r}
+library(dplyr)
+library(knitr)
+library(kableExtra)
+
+# Create bins (e.g., 10 cm wide from 150 to 200 cm)
+freq_table_binned <- student_data %>%
+  mutate(height_bin = cut(height_cm, breaks = seq(floor(min(height_cm, na.rm=TRUE)),
+                                                  ceiling(max(height_cm, na.rm=TRUE)),
+                                                  by = 5), include.lowest = TRUE)) %>%
+  count(height_bin) %>%
+  mutate(relative_frequency = round(n / sum(n), 3)) %>%
+  rename(frequency = n)
+
+
+# Show as a table
+kable(freq_table_binned, caption = "Binned Frequency Distribution of Heights") %>%
+  kable_styling(font_size = 10, full_width = FALSE)
+```
+
+
+# 
+
+```{r}
+#| echo: true
+#| results: hide
+library(dplyr)
+library(knitr)
+library(kableExtra)
+# Create bins (e.g., 10 cm wide from 150 to 200 cm)
+freq_table_binned <- student_data %>%
+mutate(height_bin = cut(height_cm, breaks = seq(floor(min(height_cm, na.rm=TRUE)),
+ceiling(max(height_cm, na.rm=TRUE)),
+by = 5), include.lowest = TRUE)) %>%
+count(height_bin) %>%
+mutate(relative_frequency = round(n / sum(n), 3)) %>%
+rename(frequency = n)
+# Show as a table
+kable(freq_table_binned, caption = "Binned Frequency Distribution of Heights") %>%
+  kable_styling(font_size = 10, full_width = FALSE)
+```
+
+
+# 
+
+```{r}
+ggplot(student_data, aes(x = height_cm)) +
+geom_histogram(aes(y = ..density..),
+binwidth = 5,fill = "skyblue", color = "black") +
+  labs(
+    title = "Histogram",
+    x = "Height (cm)",
+    y = "Probablity density"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+
+# 
+
+```{r}
+#| echo: true
+#| results: hide
+#| fig.show: hide
+ggplot(student_data, aes(x = height_cm)) +
+geom_histogram(aes(y = after_stat(density)),binwidth = 5,
+fill = "skyblue", color = "black") +
+  labs(
+    title = "Histogram",
+    x = "Height (cm)",
+    y = "Probablity density"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+
+
+------------------------------------------------------------------------
+
+# Why Histogram?
+
+-   Summarizes **numerical data** (especially continuous variables with few repeats)\
+-   Shows the **shape** of the distribution at a glance\
+-   Simple, intuitive, widely used
+
+------------------------------------------------------------------------
+
+# 
+
+```{r}
+# Install gridExtra if not already installed
+
+# Load required packages
+library(dplyr)
+library(ggplot2)
+library(gridExtra)
+
+# Clean the data
+student_data_clean <- student_data %>%
+  filter(!is.na(height_cm))
+
+# Narrow bins (2 cm)
+plot_narrow <- ggplot(student_data_clean, aes(x = height_cm)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 binwidth = 2,
+                 fill = "skyblue", color = "black") +
+  labs(
+    title = "Narrow Bins (2 cm)",
+    x = "Height (cm)",
+    y = "Relative Frequency"
+  ) +
+  theme_minimal(base_size = 14)
+
+# Wide bins (10 cm)
+plot_wide <- ggplot(student_data_clean, aes(x = height_cm)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 binwidth = 10,
+                 fill = "lightgreen", color = "black") +
+  labs(
+    title = "Wide Bins (10 cm)",
+    x = "Height (cm)",
+    y = "Relative Frequency"
+  ) +
+  theme_minimal(base_size = 14)
+
+# Show both side by side
+grid.arrange(plot_narrow, plot_wide, ncol = 2)
+
+```
+
+------------------------------------------------------------------------
+
+# Choosing the Number of Bins in a Histogram
+
+**Too Many Bins = Undersmoothing** - Histogram looks noisy\
+- No longer summarizes --- too much detail\
+- Hard to see the true distribution shape
+
+**Too Few Bins = Oversmoothing** - Miss important detail\
+- Shape is oversimplified\
+- Patterns (skewness, multimodality) may disappear
+
+------------------------------------------------------------------------
+
+# The number of histogram bins controls the degree of smoothing.
+
+**https://fditraglia.shinyapps.io/histogram/**
+
+## ![](images/terst.png){width="4.6cm"}
+
+# 
+
+## Summary Statistic
+
+A numerical summary of a sample
+
+Helps describe key aspects of the distribution
+
+## Categories of Summary Statistics
+
+1.  Central Tendency: Mean, Median
+
+2.  Spread: Range, Interquartile Range (IQR), Variance, Standard Deviation
+
+3.  Symmetry: Skewness
+
+4.  Linear Dependence: Covariance, Correlation, Regression
+
+------------------------------------------------------------------------
+
+# 1. Measures of Central Tendency: Mean, Median
+
+Suppose we have a dataset with observations:\
+$x_1, x_2, \dots, x_n$
+
+**Sample Mean**
+
+$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$
+
+-   Only for **numeric data**\
+-   **Sensitive** to asymmetry and outliers
+
+**Sample Median**
+
+-   Middle observation if $n$ is **odd**\
+-   Mean of the two middle values if $n$ is **even**\
+-   Applicable to **numerical or ordinal** data\
+-   **Insensitive** to outliers and skewness
+
+------------------------------------------------------------------------
+
+## Central Tendency: Mean vs Median
+
+-   **Mean is sensitive to outliers**, median is not.
+
+**Example 1: No Outliers**\
+Dataset: 1, 2, 3, 4, 5\
+- Mean = 3\
+- Median = 3
+
+**Example 2: With an Outlier**\
+Dataset: 1, 2, 3, 4, 4990\
+- Mean = 1000\
+- Median = 3
+
+**When does the Median change?**\
+- Only if the **order/rank of values changes**\
+- e.g. the "3" is no longer the middle value
+
+# Central Tendency: Mean vs Median
+
+```{r}
+#| echo: true
+# Dataset without outlier
+data1 <- c(1, 2, 3, 4, 5)
+mean(data1)    
+median(data1)  
+
+# Dataset with an outlier
+data2 <- c(1, 2, 3, 4, 4990)
+mean(data2)    
+median(data2)  
+```
+
+# 
+
+## Percentiles (aka Quantiles)
+
+-   Generalization of the **median**
+-   Approx. **P% of the data** are at or below the **P**<sup>th</sup> percentile (or quantile)
+
+### Quartiles
+
+-   **Q1** = 25<sup>th</sup> percentile\
+-   **Q2** = Median = 50<sup>th</sup> percentile\
+-   **Q3** = 75<sup>th</sup> percentile
+
+# 
+
+```{r}
+#| echo: true
+
+
+# Common quartiles
+quantile(student_data$height_cm, na.rm = TRUE)
+
+# 30th percentile
+quantile(student_data$height_cm, 0.3, na.rm = TRUE)
+
+# Custom percentiles
+quantile(student_data$height_cm, c(0.1, 0.5, 0.9), na.rm = TRUE)
+
+```
+
+# Boxplot: A Depiction of the Five Number Summary
+
+The boxplot command in R treats any observation more than **1.5 × the widht of the box** away from the box as an outlier.
+
+![](images/box2.png){fig-align="center" width="5.3cm"}
+
+# 
+
+```{r}
+#| echo: true
+
+boxplot(student_data$height_cm, main = 
+'Boxplot of Height',
+ylab = 
+'Height (cm)')
+```
+
+# 2. Measures of Variability (Part 1)
+
+### Range
+
+-   Calculated as **Max -- Min**
+-   Very **sensitive to extreme values**
+-   Often shown in a **boxplot**
+
+### Interquartile Range (IQR)
+
+-   Formula: **Q3 -- Q1**
+-   Captures the **middle 50%** of the data
+-   Much less affected by **outliers**
+-   Also visualized in a **boxplot**
+
+# 2. Measures of Variability (Part 2)
+
+### Variance
+
+-   $s^2 = \dfrac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})^2$
+-   Measures the **average squared distance** from the mean
+-   We'll come back to the difference between $n-1$ vs $n$
+-   Still sensitive to **skewness and outliers**
+
+### Standard Deviation
+
+-   $s = \sqrt{s^2}$
+-   Same idea as variance, but back in the **original units**
+-   Easier to interpret when describing data spread
+
+# Why Do We Use $s^2 = \dfrac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})^2$ ?
+
+-   **Average deviation (raw differences):** $\frac{1}{n} \sum_{i=1}^n (x_i - \bar{x})$ Always equals **0**, so it tells us nothing about spread
+
+-   **Mean Absolute Deviation (MAD):** $\text{MAD} = \frac{1}{n} \sum_{i=1}^n \left| x_i - \bar{x} \right|$ Works better, but absolute values are **harder for algebra & calculus**
+
+-   **Standard Deviation (preferred):**
+
+    $s = \sqrt{\frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})^2}$
+
+    -   Removes negatives\
+    -   Squaring makes it mathematically convenient\
+    -   Back in the **original units** after taking the square root
+    -   Dividing by $n-1$ (not $n$) → gives an **unbiased estimate** of population variance
+
+# Measures of Spread for Height
+
+```{r}
+#| echo: true
+range(student_data$height_cm, na.rm = TRUE)
+
+diff(range(student_data$height_cm, na.rm = TRUE))
+
+IQR(student_data$height_cm, na.rm = TRUE)
+
+var(student_data$height_cm, na.rm = TRUE)
+
+sd(student_data$height_cm, na.rm = TRUE)
+```

@@ -1,0 +1,1367 @@
+---
+title: "Introduction to R #1"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+  \AtBeginDocument{\everymath{\displaystyle}}
+  
+fontsize: 10pt   # or 10pt, 11pt, 12pt
+
+---
+
+# What is R?
+
+R is a programming language and software environment for **statistical computing** and **graphics**. 
+
+It is widely used for data analysis, statistical modeling, and data visualization across many disciplines.
+
+# Guide to instaall R and R studio
+
+## Step 1: Install R (The Language)
+
+### For Windows
+
+1. Go to [cran.r-project.org](https://cran.r-project.org)
+2. Click **"Download R for Windows"**
+3. Select **"base"**, then download the installer
+4. Run the `.exe` file and follow the steps (use default options)
+
+
+### For macOS
+
+1. Go to [cran.r-project.org](https://cran.r-project.org)
+2. Click **"Download R for macOS"**
+3. Choose the latest `.pkg` file and download it
+4. Open the file and follow the installer steps
+
+
+## Step 2: Install RStudio (The Interface)
+
+1. Go to [posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop)
+2. Scroll to **RStudio Desktop – Free**
+3. Download the version for your OS:
+   - Windows: `.exe`
+   - macOS: `.dmg`
+4. Run the installer
+
+
+
+# Why Use R (for Economics)
+
+- **Free and open source:**  
+  R is completely free to use, with no license fees, and its source code is openly available for anyone to modify or improve.
+
+- **Extensive packages:**  
+  Thousands of packages support data manipulation, statistical modeling, time series analysis, and econometrics — from simple regressions to complex simulations.
+
+- **Powerful visualization:**  
+  Packages such as `ggplot2` make it easy to produce publication-quality charts, including scatter plots, bar graphs, line charts, and maps, with full control over their appearance.
+
+- **Active community:**  
+  R has a large and active community of users and developers, offering extensive tutorials, resources, and peer support for learners and researchers.
+
+# The RStudio Interface
+
+RStudio is divided into four main panels:
+
+- **Source Editor (top-left):**  
+  Where you write and save R scripts with syntax highlighting and code formatting.
+
+- **Console (bottom-left):**  
+  Where you type R commands and see immediate results.
+
+- **Environment / History (top-right):**  
+  Displays variables currently stored in memory and a record of past commands.
+
+- **Plots / Files / Help (bottom-right):**  
+  Shows plots, manages files, and provides access to R documentation.
+
+
+
+# Running R Code in RStudio
+
+## Console
+
+You can type R commands directly at the `>` prompt in the Console and press **Enter** to run them.
+
+> This is useful for quick one-off calculations or testing small commands.
+
+
+
+## Script Editor
+
+For longer code, use an **R Script** in the Source panel. You can run one line (or a selected block of code) by:
+
+- pressing **Ctrl + Enter** (Windows/Linux) or **Cmd + Enter** (Mac), or  
+
+- clicking the **Run** button at the top-right of the Source panel.
+
+The command is sent to the Console to execute, and RStudio automatically moves the cursor to the next line.
+
+
+
+
+
+
+
+# Variables in R
+
+
+- A **variable** stores a value that you can reuse later.
+- Use `<-` or `=` to assign a value:
+
+
+```{r}
+#| echo: true
+x <- 5 # preferred style in R
+name = "Alice" # also valid
+```
+
+
+- You can store numbers, text, or logical values (TRUE/FALSE).
+- Use `print()` or just type the variable name to see its value.
+
+
+```{r}
+#| echo: true
+x
+name
+```
+
+
+
+# Vectors
+
+
+- A **vector** is a sequence of values (all the same type).
+- You can create a vector using `c()`:
+
+
+```{r}
+#| echo: true
+ages <- c(23, 35, 31, 29)
+
+```
+- Use `[]` to access elements by position.
+- Indexing in R starts at 1.
+
+```{r}
+#| echo: true
+ages[1] # First element
+ages[2:3] # Elements 2 to 3
+```
+
+
+# Matrices
+
+
+- A **matrix** is a 2D structure with rows and columns (all values must be the same type).
+
+
+```{r}
+#| echo: true
+m <- matrix(1:9, nrow = 3, ncol = 3)
+m
+```
+
+- Access rows and columns using `[row, column]` notation.
+
+```{r}
+#| echo: true
+m[1, 2] # Row 1, Column 2
+m[2, ] # Entire 2nd row
+m[, 3] # Entire 3rd column
+```
+
+
+
+# Data Frames
+
+
+- A data frameis like a table — think of an Excel spreadsheet in R.
+
+- It has rows and columns, where each column is a vector of equal length.
+
+- Typically, each column is a variable (feature) and each row is an observation.
+
+- All elements in a column have the same type (e.g., all numbers or allcharacters).
+
+# 
+
+- Creating a Data Frame
+```{r}
+#| echo: true
+df <- data.frame(
+name = c("Alice", "Bob", "Carol"),
+age = c(25, 30, 22),
+passed = c(TRUE, TRUE, FALSE)
+)
+```
+
+- Accessing elements using `[row, column]` notation
+```{r}
+#| echo: true
+df[1, 2] # Row 1, Column 2
+df[2, ] # All columns from row 2
+df[, "name"] # Entire "name" column
+df$name # Same as above
+
+```
+
+
+
+# Viewing and Exploring a Data Frame
+
+
+- To view the full table in RStudio:
+```{r}
+#| echo: true
+#| eval: false
+View(df) # Opens the spreadsheet viewer in RStudio
+```
+
+
+- Print the first few rows:
+```{r}
+#| echo: true
+head(df) # First 6 rows by default
+```
+
+
+- Print the last few rows:
+```{r}
+#| echo: true
+tail(df) # Last 6 rows
+```
+
+
+- Display the full object (not recommended for large data):
+```{r}
+#| echo: true
+df # Prints entire data frame in console
+```
+
+
+# Exploring the Structure of the Data
+
+
+- Use `str()` to understand the internal structure:
+```{r}
+#| echo: true
+str(df) # shows each column name, type, and example values
+```
+
+
+- Use `class()` to check object type:
+```{r}
+#| echo: true
+class(df) # should return "data.frame"
+```
+
+#
+- Use `summary()` for a quick statistical overview:
+```{r}
+#| echo: true
+summary(df) # shows min, max, mean for numeric columns, and frequency for factors
+```
+
+#
+
+- Use these commands to inspect dimensions and column names:
+```{r}
+#| echo: true
+names(df) # Column names
+nrow(df) # Number of rows
+ncol(df) # Number of columns
+dim(df) # Dimensions (rows, columns)
+```
+
+# Summary: Accessing Elements
+
+
+| Structure | Access Example | Meaning |
+|------------|-------------------------|--------------------------------|
+| Variable | `x` | Value stored in variable |
+| Vector | `v[3]` | 3rd element |
+| Matrix | `m[2, 1]` | Row 2, Column 1 |
+| Data frame | `df[1, 2]` | Row 1, Column 2 |
+| Data frame | `df[2, ]` | Entire row 2 |
+| Data frame | `df[, "age"]` or `df$age`| "age" column |
+
+
+# Practice Exercise
+
+
+1. Create a vector of 5 country names.
+2. Create a 3x3 matrix with values 1 to 9.
+3. Make a data frame with `Country`, `GDP`, `Population`.
+4. Try accessing:
+
+- The second element in the vector
+- The third row of the matrix
+- The `GDP` column in the data frame
+
+# Sample solution
+
+```{r}
+#| echo: true
+countries <- c("Argentina", "Brazil", "Chile", "Peru", "Mexico")
+m <- matrix(1:9, 3, 3)
+wb <- data.frame(Country = countries[1:3], GDP = c(400, 600, 500), Population = c(45, 210, 19))
+
+
+countries[2] # Brazil
+m[3, ] # Row 3
+wb$GDP # GDP column
+```
+
+
+
+
+
+
+
+
+
+# Importing Data into R
+
+- A common first step in data analysis is **reading data from files**.  
+
+- In R, data can be imported from different file formats such as  
+**CSV (Comma-Separated Values)** and **Excel** files.
+
+- We start with **CSV files**, which can be imported using built-in R functions.  
+To import Excel files, we will need to install an additional **package**.
+
+
+
+
+# Working directory
+
+- Before importing any data, R needs to know where to find your file — this is your **working directory**.
+
+- R will always by default search for the files in the current working directory. 
+
+- Use `getwd()` to check your working directory 
+
+```{r}
+#| echo: true
+#| eval: false
+getwd()   # shows the current working directory
+```
+
+- This is my working directory now (set your own, of course)
+
+- Use `setwd("path")` to define the working directory
+
+```{r}
+#| echo: true
+#| eval: false
+setwd("/Users/khoali/Library/Mobile Documents/com~apple~CloudDocs/Economics Statistics SSE Riga/R codes")
+```
+
+- Alternatively, you can  provide the correct path to read files every time you want to import a file if the file is elsewhere.
+
+# Read a CSV file
+
+```{r}
+#| echo: true
+#| eval: false
+worldbank_data <- read.csv("world_bank.csv",
+                        header = TRUE,
+                        sep = ",") 
+```
+- `read.csv()` → reads data from a CSV file into R as a data frame  
+
+- `header = TRUE` → tells R that the first row of the file contains the column names  
+
+- `sep = ","` → specifies that columns are separated by commas 
+
+
+# Quick Check
+
+```{r}
+#| echo: false
+# this is for me to make sure the data is loaded
+setwd("/Users/khoali/Library/Mobile Documents/com~apple~CloudDocs/Economics Statistics SSE Riga/R codes")
+worldbank_data <- read.csv("world_bank.csv",
+                        header = TRUE,
+                        sep = ",") 
+```
+
+- After importing, always preview the first few rows to make sure the data loaded correctly:
+
+```{r}
+#| echo: true
+#| class-output: smaller
+head(worldbank_data)
+```
+
+
+# Importing excel files
+
+- Just like CSV files, we can also import data stored in **Excel spreadsheets** into R.  
+
+- However, the command for reading Excel files — `read_excel()` — is **not built into base R**.  
+It comes from an additional package called **readxl**.  
+
+- Therefore, sometimes (like now), we need to **install and load external packages** that provide the functions we need.
+
+
+# What Are R Packages?
+
+- R’s power comes from **packages** — collections of functions, data, and documentation created by the community.
+- Base R comes with only the essentials.  
+  Packages extend its functionality (e.g., for visualization, data manipulation, or modeling).
+- Each package can be thought of as an **add-on toolbox** for specific tasks.
+
+# Installation and loading
+
+
+## Installation
+```{r}
+#| echo: true
+#| eval: false
+# install once
+ install.packages("readxl")
+```
+- do it only once from command line 
+- do not add it to the script
+
+## Loading
+```{r}
+#| echo: true
+# load in each new session
+library(readxl)
+```
+- After installation, you must load the package each time you start a new R session.
+
+- Loading makes all its functions (like `read_excel()`) available for use.
+
+- Always load your required packages at the top of your script for clarity and consistency
+
+
+# Downloading from Excel
+
+
+```{r}
+#| echo: true
+
+setwd("/Users/khoali/Library/Mobile Documents/com~apple~CloudDocs/Economics Statistics SSE Riga/R codes")
+
+worldbank_data <- read_excel("world_bank.xlsx",
+                      col_names = TRUE,
+                       sheet="Sheet1", 
+                       range="A1:F276",
+                       na="NA")
+
+```
+- **col_names=TRUE** if first column contains variable names
+- **sheet** option denotes the Sheet with data
+- **range** denotes the range of the data
+- **na** denotes vector of strings to interpret as missing values
+
+# You can save your data is RData format:
+
+- Finally, there is special format for R databases
+- You can save the data frame in this format using ``save(dataframe, file="filename.RData")`
+```{r}
+#| echo: true
+save(worldbank_data, file="word_bank.RData")
+
+```
+
+- You can load data from .RData file using `load("filename.RData")`
+
+```{r}
+#| echo: true
+load("word_bank.RData")
+
+```
+
+
+Why Use `.RData`?
+
+- Preserves all data types exactly as they are (numbers, factors, dates, logicals, etc.)  
+
+- **Faster to load** than reading CSV or Excel files  
+
+- **Smaller file size** — automatically compresses objects  
+
+- Can store **multiple objects** (data frames, models, lists, etc.) in a single file  
+
+- Does **not lose formatting or attributes**, unlike CSV files which convert everything to plain text 
+
+
+
+
+
+
+# Inspect the data frame
+```{r}
+#| echo: true
+#| class-output: smaller
+head(worldbank_data)    # first six rows of data
+
+```
+#
+```{r}
+#| echo: true
+#| class-output: smaller
+str(worldbank_data)     # structure: shows columns, types, and examples
+```
+#
+```{r}
+#| echo: true
+#| class-output: smaller
+summary(worldbank_data$GDP) # summary statistics for each column
+```
+
+# What is the tidyverse?
+
+The **Tidyverse** is a **collection of R packages** designed for **data science**.  
+
+
+## Key tidyverse packages
+
+- **dplyr:** for data manipulation (filtering, selecting, summarizing)  
+- **ggplot2:** for creating graphics using the *grammar of graphics*  
+- **tidyr:** for reshaping data  
+- **readr:** for importing CSV and text data  
+- **stringr / forcats:** for working with text and categorical data  
+
+
+Today we will focus on **dplyr** and **ggplot2** and see how they work together.
+
+
+# Exploring a data frame with dplyr
+
+
+**dplyr** provides a set of intuitive *verbs* to work with data.
+
+
+## Core dplyr verbs
+
+- `filter()` – keep rows that meet a condition  
+- `select()` – choose specific columns  
+- `mutate()` – add or change columns  
+- `arrange()` – reorder rows  
+- `summarise()` + `group_by()` – compute summary statistics by group
+
+
+# `select()`
+
+- Picks variables based on their names
+- Instead of all 6 vairbles in the data you ar eonly intrested in country and GDP
+- Syntax of the function: `select(data frame name, list of variables)`
+- New data frame as output
+
+```{r}
+#| echo: true
+#| class-output: smaller
+
+# select country name and GDP
+library(tidyverse)
+new_data <- select(worldbank_data,c(Country, GDP))
+
+str(new_data)
+```
+
+# 
+
+Instead of listing the names of variables, you can:
+
+- define the vector of column numbers
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# select country name and GDP
+new_data <- select(worldbank_data,c(1,3))
+
+str(new_data)
+```
+#
+
+- use prefix "-" to exclude variable
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# select country name and GDP
+new_data <- select(worldbank_data,c(1:3), -c(2))
+
+str(new_data)
+```
+
+# 
+
+Finally, you can choose according to the names of variables using additional functions:
+
+
+- `starts_with("text")` – selects all variables starting with given letters  
+- `ends_with("text")` – selects all variables ending with given letters  
+- `contains("text")` – selects all variables containing given letters  
+
+#
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# select country name and GDP
+new_data <- select(worldbank_data, starts_with("Coun"), starts_with("GD"))
+
+str(new_data)
+```
+
+#
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# select country name and GDP
+new_data <- select(worldbank_data, ends_with("try"), ends_with("DP"))
+
+str(new_data)
+```
+
+#
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# select country name and GDP
+new_data <- select(worldbank_data, contains("ountry"), contains("DP"))
+
+str(new_data)
+```
+
+# `mutate()`
+
+Adds new variables that are functions of existing variables
+
+- instead of GDP you want GDP per capita
+
+- Syntax of the function: `mutate(df_name, list of {new variable = formula})`
+
+- New data frame as output
+
+```{r}
+#| class-output: smaller 
+#| echo: true
+new_data <- select(worldbank_data,c(Country, GDP,Population))
+
+new_data2 <- mutate(new_data, gdp_per_capita=GDP/Population)
+
+str(new_data2)
+```
+
+# `mutate()`
+
+There is a very useful `if_else()` function that can be used together
+with `mutate()`
+
+- Instead of a formula, you create a new variable based on a condition
+
+> Syntax of the function: `if_else(condition, value if satisfied, value if not)`
+
+Assume we create a new variable high_gdp_per_capita that is TRUE if gdp_per_capita>30000 and FALSE otherwise
+
+```{r}
+#| class-output: smaller
+#| echo: true
+
+new_data3 <- mutate(new_data2, high_gdp=if_else(gdp_per_capita>30000,TRUE,FALSE))
+str(new_data3)
+```
+
+
+# Combining `select()` and `mutate()`
+## Step-by-Step Without Pipes
+
+
+We want to:
+
+1. Select three columns: `Country`, `GDP`, and `Population`
+2. Calculate `gdp_per_capita = GDP / Population`
+
+
+```{r}
+#| echo: true
+#| class-output: smaller 
+# Step 1: Select columns
+new_data <- select(worldbank_data, c(Country, GDP, Population))
+# Step 2: Add new variable
+data_with_gdp <- mutate(new_data, gdp_per_capita = GDP / Population)
+# View result
+str(data_with_gdp)
+```
+
+
+# Combined but Nested (Not Ideal)
+
+
+```{r}
+#| class-output: smaller 
+#| echo: true
+# Nesting select() inside mutate()
+gdp_per_capita_data <- mutate(
+select(worldbank_data, c(Country, GDP, Population)),
+gdp_per_capita = GDP / Population
+)
+
+str(gdp_per_capita_data)
+```
+
+
+- This works, but becomes hard to read when functions are deeply nested.
+
+
+# Instead, Use the Pipe `%>%`
+
+
+Instead of:
+
+```{r}
+#| echo: true
+#| eval: false
+mutate(select(worldbank_data, ...), ...)
+```
+Use the pipe:
+
+```{r}
+#| echo: true
+#| eval: false
+worldbank_data %>%
+select(...) %>%
+mutate(...)
+```
+
+
+- `%>%` passes the left-hand object as the **first argument** of the next function.
+- Reads like a **story**, top-to-bottom.
+
+
+
+# Using the Pipe `%>%`
+
+
+```{r}
+#| class-output: smaller 
+#| echo: true
+# Using pipes for clarity
+gdp_per_capita_data <- worldbank_data %>%
+select(Country, GDP, Population) %>%
+mutate(gdp_per_capita = GDP / Population)
+
+str(gdp_per_capita_data)
+```
+
+
+- Cleaner syntax
+- Step-by-step logic
+- Easy to extend
+
+
+# How the Pipe Works
+
+
+- `X %>% f(...)` is equivalent to `f(X, ...)`
+- The pipe sends the left-hand side to the **first argument** of the next function
+
+```{r}
+#| echo: true
+#| eval: false
+## Equivalent:
+function2(function1(data, ..), ..)
+
+## With pipe:
+data %>%
+function1(...) %>%
+function2(...)
+```
+
+```{r}
+#| echo: true
+#| eval: false
+## Equivalent:
+mutate(select(df, x), y = x * 2)
+
+## With pipe:
+df %>%
+select(x) %>%
+mutate(y = x * 2)
+```
+
+# `filter()`
+
+- Picks cases (observations) based on their values
+- Syntax of the function: `filter(df_name, condition to select observations)`
+
+- New data frame as output
+
+```{r}
+#| class-output: smaller 
+#| echo: true
+# Countries with life expectancy more than 82 years
+worldbank_data %>% 
+  filter(Life_Expectancy>82)->new_data 
+
+str(new_data)
+```
+
+# `filter()`
+
+You can joint more than one condition, of course:
+
+- Use "&" for AND (conjunction, ∩)
+- Use "|" for OR (disjunction, U)
+- Use "!" for NOT
+
+```{r}
+#| class-output: smaller 
+#| echo: true
+# Countries with life expectancy between 82 and 88 or unemployment rate of more than 7
+worldbank_data %>% 
+  filter((Life_Expectancy>82 & Life_Expectancy<88)| Unemployment_Rate>7) ->new_data 
+
+str(new_data)
+```
+
+# `arrange()`
+
+Changes the ordering of the rows
+
+- by default – ascending order
+-  use `desc()` function is descending order needed
+- Syntax of the function: `arrange(df_name, variable(s) according to which you arrange)`
+- New data frame as output
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# Arranging countries by their unemployment rate in an ascending order
+worldbank_data %>%
+  select(Country,Unemployment_Rate) %>%
+  arrange(Unemployment_Rate)->new_data
+
+str(new_data)
+```
+
+#
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# Arranging countries by their unemployment rate in an descending order
+worldbank_data %>%
+  select(Country,Unemployment_Rate) %>%
+  arrange(desc(Unemployment_Rate))->new_data
+
+str(new_data)
+```
+
+#
+
+```{r}
+#| class-output: smaller
+#| echo: true
+# Arranging countries by their unemployment rate in an descending order and life expectancy in ascending order
+worldbank_data %>%
+  select(Country,Unemployment_Rate,Life_Expectancy) %>%
+  arrange(desc(Unemployment_Rate),Life_Expectancy)->new_data
+
+str(new_data)
+```
+
+
+# Using a "pipe": more complicated case
+
+Goal: Create a table with countries in 2015 that have:
+
+- High GDP per capita (> 30,000)
+- Life expectancy above 78
+- Ordered by highest GDP per capita
+- Only relevant columns shown
+
+
+```{r}
+#| class-output: smaller
+#| echo: true
+worldbank_data %>%
+filter(Year == 2015) %>%
+mutate(gdp_per_capita = GDP / Population) %>%
+filter(gdp_per_capita > 30000, Life_Expectancy > 78) %>%
+select(Country, gdp_per_capita, Life_Expectancy, Unemployment_Rate) %>%
+arrange(desc(gdp_per_capita))->clean_summary
+
+head(clean_summary,n=3)
+```
+
+# Writing a Function in R
+
+- A function lets you **bundle code** so it can be reused with different inputs.
+
+
+```{r}
+#| echo: true
+#| eval: false
+function_name <- function(arg1, arg2) {
+# code block
+result <- arg1 + arg2 # example
+return(result)
+}
+```
+
+
+#
+
+- Let’s create a function to compute GDP per capita:
+
+
+```{r}
+#| class-output: smaller
+#| echo: true
+compute_gdp_per_capita <- function(gdp, pop) {
+result <- gdp / pop
+return(result)
+}
+
+
+# Example usage:
+compute_gdp_per_capita(500000000000, 25000000)
+```
+
+
+
+# Function With a Data Frame
+
+
+Let’s write a function that takes a data frame and returns it with GDP per capita added:
+
+
+```{r}
+#| class-output: smaller
+#| echo: true
+add_gdp_per_capita <- function(df) {
+df %>%
+mutate(gdp_per_capita = GDP / Population)-> result
+return(result)
+}
+
+# Apply to worldbank_data
+new_data <- add_gdp_per_capita(worldbank_data)
+head(new_data)
+```
+
+
+- This function works like any other transformation — reusable, clear, and compact.
+
+# Two Useful dplyr Functions
+
+
+### `summarise()`
+
+- Creates one or more **scalar variables** summarizing the variables of an existing data frame
+- New data frame as output
+- Common summary functions: `mean()`, `sum()`, `min()`, `max()`
+
+
+### Syntax:
+```{r}
+#| echo: true
+#| eval: false
+summarise(df_name, summary_name = function(variable))
+```
+
+
+### Example:
+```{r}
+#| echo: true
+worldbank_data %>%
+summarise(mean_gdp = mean(GDP), max_population = max(Population))
+```
+
+# Functions for `summarise()`
+
+
+You can use a wide range of built-in functions within `summarise()` to generate different types of summaries:
+
+
+### Center of the distribution
+- `sum()` — total sum of a column
+- `mean()` — average value
+- `median()` — middle value
+
+
+### Spread of the distribution
+- `sd()` — standard deviation
+- `IQR()` — interquartile range (middle 50%)
+- `mad()` — median absolute deviation
+
+
+### Range of the distribution
+- `min()` — smallest value
+- `max()` — largest value
+- `quantile()` — specific percentile (e.g. 25%, 75%)
+
+
+#
+
+### Position
+- `first()` — first value in group
+- `last()` — last value in group
+- `nth()` — select nth value
+
+
+### Count
+- `n()` — number of observations in group
+- `n_distinct()` — number of unique values
+
+
+### Logical summaries
+- `any()` — returns TRUE if at least one value is TRUE
+- `all()` — returns TRUE if all values are TRUE
+
+
+
+
+# Full Pipeline Example (no group_by yet)
+
+Using `select()`, `mutate()`, and `summarise()` in one step:
+
+
+```{r}
+#| echo: true
+summary_all <- worldbank_data %>%
+select(Year, GDP, Population) %>%
+mutate(gdp_per_capita = GDP / Population) %>%
+summarise(
+overall_avg_gdp_pc = mean(gdp_per_capita),
+total_population = sum(Population),
+max_gdp = max(GDP)
+)
+
+summary_all
+```
+# `group_by()` in dplyr
+
+
+- Takes an existing data frame and **converts it into a grouped data frame**
+- Enables computing group-level summaries with `summarise()`
+
+
+### Example:
+```{r}
+#| echo: true
+#| class-output: smaller
+worldbank_data %>%
+group_by(Country) %>%
+summarise(mean_gdp = mean(GDP))
+```
+
+# `summarise()` and `group_by()` Example
+
+
+```{r}
+#| class-output: smaller
+#| echo: true
+summary_country <- worldbank_data %>%
+mutate(gdp_per_capita = GDP / Population) %>%
+group_by(Country) %>%
+summarise(
+avg_gdp_per_capita = mean(gdp_per_capita),
+avg_life_expectancy = mean(Life_Expectancy)
+)
+
+head(summary_country,n=2)
+```
+
+# Introduction to ggplot2
+
+**ggplot2** is a system for **declaratively creating graphics** in R.  
+
+
+- Produces **nicer and more polished graphics** than R’s built-in plotting functions  
+- Offers **many customization options** for colors, themes, and layers  
+- Uses a **consistent and intuitive syntax** for building plots step by step  
+- Integrates seamlessly with other tidyverse tools such as `dplyr` and `tidyr`
+
+
+
+# What we will cover
+
+In this section, we will briefly explore how to create:
+
+- **Scatterplots** – for relationships between two numeric variables  
+- **Histograms** – for visualizing the distribution of one variable  
+- **Bar plots** – for comparing categorical variables  
+
+# General Syntax of ggplot2
+
+The general syntax of a **ggplot2** command is:
+
+```{r}
+#| echo: true
+#| eval: false
+
+ggplot(data = <data_frame>, aes(x = <variable1>, y = <variable2>)) +
+  geom_<type>(additional_options)
+```
+
+- `ggplot()` — initializes the plot and specifies the data frame.
+
+- `aes()` — links the graph dimensions (such as x or y axes) to variables in the data frame.
+
+- `geom_<type>()` — defines the type of plot to draw.
+
+Common geom_ Functions:
+
+- `geom_point()` → scatterplot
+
+- `geom_histogram()` → histogram
+
+- `geom_com()` → bar plot
+
+
+Each geom_ layer can include additional visual options (e.g., color, size, transparency).
+
+
+#  Scatterplot: GDP per Capita vs Unemployment Rate
+
+```{r}
+#| echo: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(gdp_per_capita_mean=mean(gdp_per_capita),
+Unemployment_rate_mean=mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate_mean, y =gdp_per_capita_mean)) +
+geom_point() +
+labs(
+title = "GDP per capita vs Unemployment Rate (%)",
+x = "Unemployment Rate (%)",
+y = "Average GDP per capita")
+```
+
+
+# Scatterplot: GDP per Capita vs Unemployment Rate
+
+This code creates a scatterplot showing the relationship between average GDP per capita and unemployment rate for each country.
+
+```{r}
+#| echo: true
+#| eval: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(gdp_per_capita_mean=mean(gdp_per_capita),
+Unemployment_rate_mean=mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate_mean, y =gdp_per_capita_mean)) +
+geom_point() +
+labs(
+title = "GDP per capita vs Unemployment Rate (%)",
+x = "Unemployment Rate (%)",
+y = "GDP per capita")
+```
+## Step-by-step explanation
+
+- `ggplot(aes(...))` initializes the plot  
+- `geom_point()` adds one point per country  
+- `labs()` adds a title and axis labels
+
+
+
+
+# Scatterplot: GDP per Capita vs Unemployment with More Details
+
+```{r}
+#| echo: false
+worldbank_data %>%
+mutate(gdp_per_capita = GDP / Population) %>%
+group_by(Country) %>%
+summarise(gdp_per_capita_mean=mean(gdp_per_capita),
+Unemployment_rate_mean = mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate_mean, 
+y = gdp_per_capita_mean)) +
+geom_point(color = "steelblue", size = 3) +
+geom_text(aes(label = Country), vjust = -0.5, size = 4) +
+labs(title = "GDP per capita vs Unemployment Rate (%)",
+x = "Unemployment Rate (%)",
+y = "GDP per capita") +
+theme_minimal()
+```
+
+
+
+
+
+
+
+# Scatterplot: GDP per Capita vs Unemployment Rate with More Details
+
+
+```{r}
+#| echo: true
+#| eval: false
+worldbank_data %>%
+mutate(gdp_per_capita = GDP / Population) %>%
+group_by(Country) %>%
+summarise(gdp_per_capita_mean=mean(gdp_per_capita),
+Unemployment_rate_mean = mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate_mean, 
+y = gdp_per_capita_mean)) +
+geom_point(color = "steelblue", size = 3) +
+geom_text(aes(label = Country), vjust = -0.5, size = 4) +
+labs(title = "GDP per capita vs Unemployment Rate (%)",
+x = "Unemployment Rate (%)",
+y = "GDP per capita") +
+theme_minimal()
+```
+
+- Add `geom_text()` to label each country point.
+- Apply `theme_minimal()` for a clean visual.
+
+
+# Visualizing Unemployment Distribution with a Histogram
+
+```{r}
+#| echo: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(GDP=mean(gdp_per_capita),
+Unemployment_rate=mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate)) +
+geom_histogram() +
+labs(
+title = "Histogram",
+x = "Unemployment Rate (%)",
+y = "Count")
+```
+
+
+
+# Visualizing Unemployment Distribution with a Histogram
+
+```{r}
+#| echo: true
+#| eval: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(GDP=mean(gdp_per_capita),Unemployment_rate=mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate)) +
+geom_histogram() +
+labs(
+title = "Count",
+x = "Unemployment Rate (%)",
+y = "Count")
+```
+
+- `summarise()` calculates:
+
+  - `GDP`: average GDP per capita for each country  
+  - `Unemployment_rate`: average unemployment rate for each country  
+- `ggplot(aes(x = Unemployment_rate))` sets the **x-axis** to unemployment rate.  
+- `geom_histogram()` creates a **histogram**, showing how unemployment rates are distributed.  
+- `labs()` adds a title and axis labels.
+
+
+
+
+
+
+
+
+# Histogram using Density instead of Frequency
+
+In this example, we plot a histogram of unemployment rates but show **density** instead of **frequency**.  
+
+```{r}
+#| echo: true
+#| eval: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(GDP=mean(gdp_per_capita),
+Unemployment_rate=mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate)) +
+geom_histogram(aes(y=..density..)) +
+labs(
+title = "Histogram",
+x = "Unemployment Rate (%)",
+y = "Density")
+```
+
+- `geom_histogram(aes(y = ..density..))` replaces frequency counts with **density values** — the area under the histogram adds up to 1. 
+  
+  
+#
+
+```{r}
+#| echo: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(GDP=mean(gdp_per_capita),Unemployment_rate=mean(Unemployment_Rate)) %>%
+ggplot(aes(x = Unemployment_rate)) +
+geom_histogram(aes(y=..density..)) +
+labs(
+title = "Histogram",
+x = "Unemployment Rate (%)",
+y = "Density")
+```
+
+# Bar Chart: Comparing GDP Across Countries
+
+In this example, we create a bar chart that compares the average GDP per capita across countries.
+
+Bar charts are useful for comparing quantities across **categorical variables** such as country, sector, or region.
+
+```{r}
+#| echo: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(GDP=mean(gdp_per_capita)) %>%
+ggplot(aes(x = Country, y = GDP)) +
+geom_col() +
+labs(
+title = "Bar chart",
+x = "Country",
+y = "GDP")+
+theme(axis.text.x = element_text(angle = 45))
+```
+
+
+
+
+# Bar Chart: Comparing GDP Across Countries
+
+```{r}
+#| echo: true
+#| eval: false
+worldbank_data %>%
+mutate(gdp_per_capita=GDP/Population) %>%
+group_by(Country) %>%
+summarise(GDP=mean(gdp_per_capita)) %>%
+ggplot(aes(x = Country, y = GDP)) +
+geom_col() +
+labs(
+title = "Bar chart",
+x = "Country",
+y = "GDP")+
+theme(axis.text.x = element_text(angle = 45))
+```
+- `summarise()` calculates the **mean GDP per capita** for each country.  
+- `ggplot(aes(x = Country, y = GDP))` initializes the plot:  
+  - `x` is a **categorical variable** (Country)  
+  - `y` is a **numeric variable** (GDP per capita)  
+- `geom_col()` draws **bars**, where bar height represents the GDP value.  
+- `labs()` adds a title and axis labels.  
+- `theme(axis.text.x = element_text(angle = 45))` rotates x-axis labels so they don’t overlap.

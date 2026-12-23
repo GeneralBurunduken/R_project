@@ -1,0 +1,1118 @@
+---
+title: "Economics Statistics - Lecture 4"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+fontsize: 9pt   # or 10pt, 11pt, 12pt
+---
+
+```{=tex}
+\begin{center}
+\Huge \textbf{Basic Probability 1}
+\end{center}
+```
+
+------------------------------------------------------------------------
+
+# Three Definitions of Probability
+
+Probability can be interpreted in **three complementary ways**,\
+each useful in different contexts of economics and statistics.
+
+------------------------------------------------------------------------
+
+# 1 Classical (Logical) Definition of Probability
+
+### The Core Idea
+
+When all outcomes are **equally likely**,\
+the probability of an event is the **ratio**:
+
+$$
+P(\text{Event}) = \frac{\text{Number of desired (favorable) outcomes}}{\text{Total number of possible outcomes}}
+$$
+
+------------------------------------------------------------------------
+
+# Step-by-Step Thinking
+
+1.  **List all possible outcomes** in the experiment.\
+2.  **Identify** which outcomes correspond to the event of interest.\
+3.  **Count** how many are "favorable."\
+4.  **Divide** the number of favorable outcomes by the total number of possible outcomes.
+
+------------------------------------------------------------------------
+
+# Example 1: Rolling a Die
+
+We roll a fair six-sided die.\
+What is the probability of getting an even number?
+
+-   All possible outcomes: $\{1, 2, 3, 4, 5, 6\}$ → 6 outcomes\
+-   Desired (even) outcomes: $\{2, 4, 6\}$ → 3 outcomes
+
+$$
+P(\text{Even}) = \frac{3}{6} = 0.5
+$$
+
+------------------------------------------------------------------------
+
+# 2Frequentist (Empirical) Probability
+
+## Definition
+
+Probability is the **long-run relative frequency** of an event when an experiment is repeated many times.
+
+$$
+P(\text{Event}) \approx \frac{\text{Number of occurrences}}{\text{Number of trials}}
+$$
+
+# Example
+
+```{r}
+#| echo: true
+
+# Function to plot relative frequencies
+plot_freq <- function(x) {
+  n <- length(x)
+  rel_freq <- prop.table(table(x))
+  plot(rel_freq,
+       ylim = c(0, 0.25),
+       ylab = "Relative Frequency",
+       xlab = bquote(n == .(n)),
+       main = "Empirical Probability of Die Outcomes")
+  abline(h = 1/6, col = "red", lwd = 2, lty = 2) # theoretical probability
+}
+
+# Roll a fair die 1 million times
+set.seed(1234567890)
+dice <- sample(1:6, size = 1e6, replace = TRUE)
+```
+
+# 
+
+```{r}
+#| echo: true
+
+# Plot the relative frequencies
+plot_freq(dice[1:10])
+```
+
+# 
+
+```{r}
+#| echo: true
+
+# Plot the relative frequencies
+plot_freq(dice[1:50])
+```
+
+# 
+
+```{r}
+#| echo: true
+
+# Plot the relative frequencies
+plot_freq(dice[1:1000])
+```
+
+# 
+
+```{r}
+#| echo: true
+
+# Plot the relative frequencies
+plot_freq(dice)
+```
+
+# What Do You Think of This Argument?
+
+> The probability of flipping heads is $1/2$: if we flip a fair coin many times, about half of the time it will come up heads.
+
+\bigskip
+
+But imagine this situation: 
+- The last **10 flips** in a row have come up **heads**. 
+- You might think:
+
+"The coin is bound to come up tails next time---it would be *very rare* to get 11 heads in a row!"
+
+\bigskip
+
+### What do you think?
+
+(a) Agree\
+(b) Disagree
+
+# The Gambler's Fallacy
+
+### The mistake:
+
+> Assuming that past random outcomes influence future ones\
+> **when the trials are independent.**
+
+\bigskip
+
+-   Relative frequencies **settle down** to probabilities\
+    (e.g., \~50% heads in the long run).\
+-   But that doesn't mean the **next flip depends** on previous ones!
+
+\bigskip
+
+### Independence vs Dependence
+
+| Concept         | Meaning                                      | Example                             |
+|------------------------|------------------------|------------------------|
+| **Dependent**   | The outcome is influenced by previous trials | Drawing cards *without replacement* |
+| **Independent** | Each trial has **no memory** of the past     | Flipping a fair coin                |
+
+# 
+
+Each flip of a fair coin has:\
+$$
+P(\text{Heads}) = P(\text{Tails}) = 0.5
+$$ **no matter what happened before.**
+
+-   Seeing a streak (e.g., 10 heads) feels surprising ---\
+    but **it does not change** the probability of the next flip.\
+-   This false intuition is called the **Gambler's Fallacy**.\
+-   In independent events, nature has **no "memory."**
+
+\bigskip
+
+*Example:* Casinos and financial markets both rely on players forgetting this fact.
+
+# Terminology
+
+### Random Experiment
+
+An experiment whose outcomes are **random**.\
+
+-   Example: Tossing a **pair of dice**.
+
+### Basic Outcomes
+
+Possible **individual results** (mutually exclusive).\
+
+-   Example: $(1,1)$, $(2,5)$, $(6,6)$
+
+### Sample Space ($S$)
+
+The **set of all basic outcomes**.\
+
+-   Example:$S = \{(a,b) : a,b \in \{1,2,3,4,5,6\}\}$ There are $6 \times 6 = 36$ outcomes.
+
+### Event ($E$)
+
+A **subset of the sample space** --- outcomes satisfying a specific condition.
+
+-   Example: $E = \{(1,1), (1,2), (2,1)\} \quad \text{(Sum of dice < 4)}$
+
+-   In set notation: $E \subseteq S$
+
+# 
+
+Probability is Defined on Sets, and Events are Sets
+
+# Visual Presentation
+
+![](images/set.png){fig-align="center" width="8.3cm"}
+
+The event E contains the basic outcomes O3 and O2 but not O1.
+
+# Complement of an Event
+
+-   The **complement** of an event ( A ), denoted ( A\^{c} ), represents all basic outcomes in the sample space ( S ) **not contained** in ( A ).
+-   Symbolically: $A^{c} = S - A$ ![](images/complement.png){fig-align="center" width="8.3cm"}
+
+# Intersection of Events
+
+The **intersection** of two events $A$ and $B$, denoted by $A \cap B$,\
+is the set of all basic outcomes in the sample space $S$ that belong to **both** $A$ and $B$.
+
+$$
+A \cap B = \{ \text{outcomes in both } A \text{ and } B \}
+$$
+
+![](images/intersect.png){fig-align="center" width="8.3cm"}
+
+# Union of Events
+
+The **union** of two events $A$ and $B$, denoted by $A \cup B$,\
+is the set of all basic outcomes in the sample space $S$ that belong to **either** $A$, **or** $B$, or **both**.
+
+$$
+A \cup B = \{ \text{outcomes in } A, \text{ or } B, \text{ or both} \}
+$$
+
+![](images/union.png){fig-align="center" width="8.3cm"}
+
+# Mutually Exclusive and Collectively Exhaustive Events
+
+### Mutually Exclusive Events
+
+A collection of events $E_1, E_2, E_3, \dots$ is **mutually exclusive** if\
+no two events occur at the same time.\
+That is, for any two different events $E_i$ and $E_j$:
+
+$$
+E_i \cap E_j = \emptyset
+$$
+
+
+# Collectively Exhaustive Events
+
+A collection of events $E_1, E_2, E_3, \dots$ is **collectively exhaustive** if,\
+taken together, they include **all possible basic outcomes** in the sample space $S$.\
+In other words, the union of all events equals the sample space:
+
+$$
+E_1 \cup E_2 \cup E_3 \cup \dots = S
+$$
+
+------------------------------------------------------------------------
+
+# Implications
+
+### Mutually Exclusive Events
+
+-   If **one** of the events occurs, then **none of the others** did.\
+-   The events cannot happen at the same time.
+
+$$
+E_i \cap E_j = \emptyset
+$$
+
+### Collectively Exhaustive Events
+
+-   **One** of these events **must** occur.\
+-   Together, they represent **all possible outcomes** in the sample space $S$.
+
+$$
+E_1 \cup E_2 \cup E_3 \cup \dots = S
+$$ ---
+
+# Visual Presentation
+
+## Mutually Exclusive but not Collectively Exhaustive
+
+## ![Although A and B don\'t overlap, they also don\'t cover S.](images/a1.png){fig-align="center" width="6.3cm"}
+
+## Collectively Exhaustive but not Mutually Exclusive
+
+## ![Together A;B; C and D cover S, but D overlaps with B and C.](images/a2.png){fig-align="center" width="6.3cm"}
+
+## Collectively Exhaustive and Mutually Exclusive
+
+![A, B, and C cover S and don't overlap.](images/a3.png){fig-align="center" width="6.3cm"}
+
+------------------------------------------------------------------------
+
+## Axioms of Probability
+
+We assign every event $A$ in the sample space $S$ a real number $P(A)$\
+called the **probability of** $A$, such that the following axioms hold:
+
+### **Axiom 1:**
+
+$$
+0 \leq P(A) \leq 1
+$$ The probability of any event is always between 0 and 1.
+
+### **Axiom 2:**
+
+$$
+P(S) = 1
+$$ The probability of the entire sample space $S$ is equal to 1.
+
+### **Axiom 3:**
+
+If $A_1, A_2, A_3, \dots$ are **mutually exclusive** events, then\
+$$
+P(A_1 \cup A_2 \cup A_3 \cup \dots) = P(A_1) + P(A_2) + P(A_3) + \dots
+$$ ---
+
+## Classical Probability
+
+When all of the basic outcomes are equally likely, calculating the probability of an event is simply a matter of counting--count up all the basic outcomes that make up the event, and divide by the total number of basic outcomes.
+
+### Formula
+
+$$
+P(A) = \frac{\text{Number of basic outcomes in } A}
+             {\text{Total number of basic outcomes in } S}
+$$
+
+### Interpretation
+
+-   Each outcome in the sample space $S$ has the **same chance** of occurring.\
+-   To find $P(A)$:
+    1.  **Count** all outcomes belonging to event $A$.\
+    2.  **Divide** by the total number of outcomes in $S$.
+
+### Example
+
+For a fair six-sided die:
+
+$$
+P(\text{rolling an even number}) = \frac{3}{6} = \frac{1}{2}
+$$
+
+# 
+
+### Multiplication Rule for Counting
+
+$n_1$ ways to make the first decision, $n_2$ ways to make the second decision, $\dots$, $n_k$ ways to make the $k^{th}$ decision, then the total number of possible outcomes is:
+
+$$
+n_1 \times n_2 \times \cdots \times n_k
+$$
+
+### Corollary: Number of Possible Orderings
+
+If $k$ objects are to be arranged in order:
+
+$$
+k \times (k - 1) \times (k - 2) \times \cdots \times 2 \times 1 = k!
+$$
+
+### Permutations --- Order Matters
+
+Number of ways to order $k$ items selected from $n$:
+
+$$
+P^n_k = \frac{n!}{(n - k)!}
+$$
+
+### Combinations --- Order Doesn't Matter
+
+Number of ways to choose a committee of $k$ from a group of $n$:
+
+## $${n \choose k} = \frac{n!}{k! (n - k)!}, \quad \text{where } 0! = 1$$
+
+# Example --- Committee Selection from a Class
+
+A class has **10 students**, and a teacher randomly selects **3 students** to form a committee.\
+Each group of 3 is **equally likely** (order doesn't matter).
+
+### **Total Number of Possible Committees**
+
+$\text{Total Committees} ={10 \choose 3} = \frac{10!}{3!(10 - 3)!} = 120$
+
+### **How Many Committees Include Student A?**
+
+-   Student A must be in the committee.\
+-   The other **2 members** are chosen from the remaining **9 students**.
+
+$\text{Committees with A} ={9 \choose 2} = 36$
+
+### **Probability that Student A is Selected**
+
+$P(\text{A is in the committee}) =\frac{{9 \choose 2}}{{10 \choose 3}} =\frac{36}{120} = 0.30$
+
+------------------------------------------------------------------------
+
+# Example: The Tournament Setup
+
+Serena Williams and Naomi Osaka enter an **8-player single-elimination tennis bracket** with six students.\
+Players are placed **uniformly at random** on the 8 rungs.
+
+-   Serena always **beats Osaka**.\
+-   Either pro always **beats any student**.
+
+### **Question**
+
+What is the **probability** that **Osaka finishes second** in the tournament?
+
+# 
+
+![](images/line%20chart.png){fig-align="center" width="10cm"}
+
+------------------------------------------------------------------------
+
+# Solution
+
+For Osaka to finish second, she must:
+
+1.  **Reach the final** (she beats students in her half of the bracket).\
+2.  **Lose to Serena** in the final (since Serena always beats Osaka).
+
+This happens **if and only if** Serena and Osaka are placed in **opposite halves** of the bracket.
+
+-   Fix Serena's random position.\
+-   There are **7 remaining rungs** for Osaka.\
+-   Exactly **4** of them are in the **opposite half**.
+
+The probability that Osaka is in the opposite half is:
+
+$$ P(\text{Osaka in opposite half}) = \frac{4}{7} $$
+
+If they are in opposite halves, Osaka wins her matches, reaches the final, and then loses to Serena --- becoming the runner-up.
+
+$$ P(\text{Osaka finishes second}) = \frac{4}{7} \approx 0.5714 $$
+
+# More Probability Rules
+
+
+## The Complement Rule
+
+### Definition
+
+The **complement** of an event $A$, denoted $A^c$, represents all basic outcomes **not contained in** $A$.
+
+$$
+P(A^c) = 1 - P(A)
+$$
+
+### Proof
+
+Since $A$ and $A^c$ are **mutually exclusive** and together form the entire sample space $S$:
+
+$$
+P(A \cup A^c) = P(A) + P(A^c) = P(S) = 1
+$$
+
+Hence, $P(A^c) = 1 - P(A)$.
+
+------------------------------------------------------------------------
+
+## Equivalent Events
+
+### Definition
+
+If two events $A$ and $B$ are **logically equivalent**, then:
+
+$$
+P(A) = P(B)
+$$
+
+That is, if $A$ and $B$ contain **exactly the same basic outcomes**,\
+their probabilities must be identical.
+
+------------------------------------------------------------------------
+
+## The Logical Consequence Rule
+
+### Statement
+
+If $B$ **logically entails** $A$, then:
+
+$$
+P(B) \le P(A)
+$$
+
+**Example:**\
+The probability that someone comes from *Texas* cannot exceed the probability that she comes from the *USA*.
+
+In set notation:
+
+$$
+B \subseteq A \Rightarrow P(B) \le P(A)
+$$
+
+------------------------------------------------------------------------
+
+# Question
+
+Let $E =$ roll an **even number**.\
+**Question:** What is $P(E)$?
+
+------------------------------------------------------------------------
+
+## Solution --- Steps
+
+**Step 1 --- Sample Space** $$
+S = \{1, 2, 3, 4, 5, 6\}
+$$
+
+**Step 2 --- Define the Event** $$
+E = \{2, 4, 6\}
+$$
+
+**Step 3 --- Compute** $P(E)$\
+(All basic outcomes are equally likely and mutually exclusive; each has probability $1/6$.) $$
+P(E) = \tfrac{1}{6} + \tfrac{1}{6} + \tfrac{1}{6} = \tfrac{3}{6} = \tfrac{1}{2}
+$$
+
+# Example --- Question
+
+Let\
+- $E =$ roll an **even number**\
+- $M =$ roll a **1 or a prime number**
+
+**Question:** What is $P(E \cup M)$?
+
+------------------------------------------------------------------------
+
+## Solution --- Steps
+
+### Step 1 --- Define the Events
+
+$$
+S = \{1, 2, 3, 4, 5, 6\}
+$$
+
+$$
+E = \{2, 4, 6\}, \quad M = \{1, 2, 3, 5\}
+$$
+
+### Step 2 --- Compute Individual Probabilities
+
+$$
+P(E) = \tfrac{3}{6} = \tfrac{1}{2}, \quad P(M) = \tfrac{4}{6} = \tfrac{2}{3}
+$$
+
+### Step 3 --- Add Them Up
+
+$$
+P(E) + P(M) = \tfrac{1}{2} + \tfrac{2}{3} = \tfrac{7}{6}
+$$
+
+### Step 4 --- Compare with the True Union
+
+We know $E \cup M = \{1, 2, 3, 4, 5, 6\} = S$,\
+so $P(E \cup M) = 1$.
+
+$\Rightarrow$ The sum $\tfrac{7}{6}$ **is greater than 1**,\
+which is impossible for a valid probability.
+
+------------------------------------------------------------------------
+
+## Why Did This Happen?
+
+Because $E$ and $M$ **overlap** --- they are **not mutually exclusive**.
+
+The overlap (intersection) is: $$
+E \cap M = \{2\}
+$$
+
+We have **double-counted** this shared outcome.
+
+------------------------------------------------------------------------
+
+# The Addition Rule
+
+To correct for the overlap, we subtract the intersection:
+
+$$
+P(A \cup B) = P(A) + P(B) - P(A \cap B)
+$$
+
+### Apply It Here
+
+$$
+P(E \cup M) = \tfrac{1}{2} + \tfrac{2}{3} - \tfrac{1}{6} = 1
+$$
+
+Hence, $E \cup M = S$, and the total probability equals **1**.
+
+### Key Idea
+
+When events overlap,\
+👉 **Don't double-count!**\
+Always **subtract the intersection** to get the correct probability.
+
+# 
+
+# Visual Presentation
+
+## ![Venn diagram for addition rule \$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)\$](images/additionrule.png){fig-align="center" width="12cm"}
+
+# Example --- Question
+
+There are **three cards**:
+
+1.  **Obama--Obama**\
+2.  **Obama--Biden**\
+3.  **Biden--Biden**
+
+Each card has two sides, and one side is chosen **at random**.
+
+You look at one side and it shows **Obama**.
+
+**Question:**\
+What is the probability that the other side is also **Obama**?
+
+------------------------------------------------------------------------
+
+## Solution --- Step 1: List All Possible Sides
+
+Each card has two sides, so there are **6 possible faces** in total:
+
+| Card         | Side 1 | Side 2 |
+|--------------|--------|--------|
+| Obama--Obama | Obama  | Obama  |
+| Obama--Biden | Obama  | Biden  |
+| Biden--Biden | Biden  | Biden  |
+
+### All possible faces when a card is drawn:
+
+1.  Obama (from Obama--Obama)\
+2.  Obama (from Obama--Obama)\
+3.  Obama (from Obama--Biden)\
+4.  Biden (from Obama--Biden)\
+5.  Biden (from Biden--Biden)\
+6.  Biden (from Biden--Biden)
+
+So there are **6 equally likely sides**.
+
+------------------------------------------------------------------------
+
+## Step 2 --- Focus on Observing Obama
+
+You saw **Obama** on one side.\
+That can only happen in **three of the six cases**:
+
+1.  Obama (Obama--Obama, side 1)\
+2.  Obama (Obama--Obama, side 2)\
+3.  Obama (Obama--Biden, side 1)
+
+## Step 3 --- Identify Favorable Cases
+
+Out of these three "Obama" cases,\
+the **other side** is also **Obama** in **two** of them (the first two).
+
+So:
+
+$$
+P(\text{other side is Obama} \mid \text{see Obama}) = \frac{2}{3}
+$$
+
+------------------------------------------------------------------------
+
+## Step 4 --- Interpretation
+
+Even though there is only **one Obama--Obama card**,\
+it contributes **two Obama sides**, making it **twice as likely** to appear when an Obama face is showing.
+
+Hence, the probability that the other side is also Obama is:
+
+$$
+\boxed{P = \tfrac{2}{3}}
+$$
+
+------------------------------------------------------------------------
+
+# The Monte Carlo Method
+
+When a probability is **hard to calculate**,\
+we can **approximate it by simulation**.
+
+### Idea
+
+We repeat the experiment many times and\
+**let the relative frequencies approximate probabilities**.
+
+### Applying It to the Obama--Biden Problem
+
+1.  Imagine we repeat the **card-drawing experiment** many times.\
+2.  Each time, we randomly pick one of the three cards\
+    (Obama--Obama, Obama--Biden, Biden--Biden)\
+    and randomly choose which side faces up.
+3.  If the face-up side shows **Obama**, we record that as an "Obama observed."
+4.  Let $N$ be the total number of times we see Obama face-up.
+5.  Among those, count how many times the **other side** is also Obama --- call this $m$.
+6.  After repeating this experiment a large number of times,\
+    we compute the ratio:
+
+$$
+\text{Monte Carlo Estimate} = \frac{m}{N}
+$$
+
+------------------------------------------------------------------------
+
+### Interpretation
+
+As the number of repetitions increases,\
+the fraction $\tfrac{m}{N}$ approaches the true probability:
+
+$$
+P(\text{other side is Obama}) = \tfrac{2}{3}
+$$
+
+------------------------------------------------------------------------
+
+# Monte Carlo simulation for the Obama--Biden card problem
+
+```{r}
+#| echo: true
+# Define a function to simulate one random draw
+draw_simulation <- function() {
+  cards <- c("OO", "OB", "BB")
+  
+  # Step 1: Randomly select one of the three cards
+  random_card <- sample(cards, size = 1)
+  
+  # Step 2: Assign the two sides based on the card type
+  if (random_card == "OO") {
+    faces <- c("O", "O")          # both sides Obama
+  } else if (random_card == "BB") {
+    faces <- c("B", "B")          # both sides Biden
+  } else {
+    faces <- c("O", "B")          # one Obama, one Biden
+  }
+  # Step 3: Randomly decide which side faces up
+  out <- sample(faces)
+  names(out) <- c("front", "back")
+  return(out)
+}
+```
+
+# 
+
+```{r}
+#| echo: true
+# Step 4: Run many simulations
+set.seed(123)
+simulations <- replicate(n = 1000, draw_simulation())
+
+# Step 5: Convert results into a data frame
+simulations <- data.frame(t(simulations))
+head(simulations)
+```
+
+# 
+
+```{r}
+#| echo: true
+# Step 6: Keep only the cases where Obama is face-up
+Obama_on_front <- subset(simulations, front == "O")
+
+# Step 7: Compute the fraction where the back side is also Obama
+mean(Obama_on_front$back == "O")
+
+```
+
+------------------------------------------------------------------------
+
+# Conditional Probability --- Reduced Sample Space
+
+When we know that event $B$ has occurred,\
+the **relevant sample space** is **restricted** to $B$.
+
+### Definition
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad \text{provided } P(B) > 0
+$$
+
+### Intuition
+
+-   Only outcomes in $B$ are now possible.\
+-   We **re-scale** probabilities to keep them between 0 and 1 within this new space.\
+-   In the Venn diagram below, $B$ becomes the *new sample space*,\
+    and $A \cap B$ represents the outcomes where both $A$ and $B$ occur.
+
+![](images/cond.png){fig-align="center" width="4cm"}
+
+------------------------------------------------------------------------
+
+# Who's on the Other Side?
+
+Let\
+- $F$ = event that Obama is on the **front** of the card\
+- $B$ = event that Obama is on the **back** of the card
+
+We want the probability that Obama is also on the back **given** that he is on the front:
+
+$$
+P(B \mid F) = \frac{P(B \cap F)}{P(F)}
+$$
+
+------------------------------------------------------------------------
+
+# Step-by-Step Reasoning
+
+We have three cards:\
+1. Obama--Obama (OO)\
+2. Obama--Biden (OB)\
+3. Biden--Biden (BB)
+
+Each card has **two sides**, so there are **6 equally likely faces** in total.
+
+| Card | Sides | Faces showing Obama |
+|------|-------|---------------------|
+| OO   | 2     | 2 Obama faces       |
+| OB   | 2     | 1 Obama face        |
+| BB   | 2     | 0 Obama faces       |
+
+Total Obama faces = 3 (2 from OO + 1 from OB)
+
+------------------------------------------------------------------------
+
+### Compute the Probabilities
+
+-   $P(F)$ = Probability that the front shows Obama\
+    = Number of Obama faces / Total faces\
+    = $\tfrac{3}{6} = \tfrac{1}{2}$
+
+-   $P(B \cap F)$ = Probability that both sides are Obama\
+    = Fraction of all faces that belong to the Obama--Obama card\
+    = $\tfrac{2}{6} = \tfrac{1}{3}$
+
+### Compute the Conditional Probability
+
+$$
+P(B \mid F) = \frac{P(B \cap F)}{P(F)} = \frac{\tfrac{1}{3}}{\tfrac{1}{2}} = \tfrac{2}{3}
+$$
+
+------------------------------------------------------------------------
+
+# Conditional Versions of Probability Axioms
+
+When we condition on an event $B$ (with $P(B) > 0$),\
+all probabilities are redefined **within the sample space** $B$.
+
+### Axioms
+
+1.  $0 \le P(A \mid B) \le 1$\
+2.  $P(B \mid B) = 1$\
+3.  If $A_1, A_2, A_3, \dots$ are **mutually exclusive given** $B$, then\
+    $$
+    P(A_1 \cup A_2 \cup A_3 \cup \dots \mid B) =
+    P(A_1 \mid B) + P(A_2 \mid B) + P(A_3 \mid B) + \dots
+    $$
+
+# Conditional Versions of Other Probability Rules
+
+-   **Complement Rule:**\
+    $P(A \mid B) = 1 - P(A^c \mid B)$
+
+-   **Logical Equivalence:**\
+    If $A_1$ and $A_2$ are logically equivalent, then\
+    $P(A_1 \mid B) = P(A_2 \mid B)$
+
+-   **Logical Consequence:**\
+    If $A_1 \subseteq A_2$, then\
+    $P(A_1 \mid B) \le P(A_2 \mid B)$
+
+-   **Addition Rule:**\
+    $P(A_1 \cup A_2 \mid B) = P(A_1 \mid B) + P(A_2 \mid B) - P(A_1 \cap A_2 \mid B)$
+
+### Important Notes
+
+-   $P(A \mid B) \neq P(B \mid A)$\
+-   $P(A \mid B^c) \neq 1 - P(A \mid B)$
+
+------------------------------------------------------------------------
+
+# Independence and the Multiplication Rule
+
+### The Multiplication Rule
+
+From the definition of conditional probability:
+
+$$
+P(A \cap B) = P(A \mid B) \, P(B)
+$$
+
+### Statistical Independence
+
+Two events $A$ and $B$ are **independent** if:
+
+$$
+P(A \cap B) = P(A) \, P(B)
+$$
+
+By the Multiplication Rule:
+
+$$
+A \text{ and } B \text{ are independent } \Leftrightarrow P(A \mid B) = P(A)
+$$
+
+### Interpreting Independence
+
+Knowing that event $B$ has occurred\
+tells us **nothing** about whether $A$ will occur. ---
+
+## Example --- Question
+
+Suppose you toss a **fair coin five times**.
+
+### Question
+
+What is the probability that you get **at least one head**?
+
+Each toss is **independent**, and\
+$P(\text{Head}) = P(\text{Tail}) = \tfrac{1}{2}$.
+
+------------------------------------------------------------------------
+
+## Example --- Solution
+
+Let $A$ = "getting at least one head."
+
+Then the complement event $A^c$ = "getting **no heads**,"\
+which means **five tails in a row.**
+
+### Step 1 --- Compute $P(\text{no heads})$
+
+By independence:
+
+$$
+P(\text{no heads}) = P(5\text{ tails}) =
+\left(\tfrac{1}{2}\right)^5 = \tfrac{1}{32}
+$$
+
+### Step 2 --- Use the Complement Rule
+
+$$
+P(\text{at least one head}) = 1 - P(\text{no heads})
+$$
+
+$$
+P(\text{at least one head}) = 1 - \tfrac{1}{32} = \tfrac{31}{32} \approx 0.97
+$$
+
+
+
+------------------------------------------------------------------------
+
+# Example --- The Lie Detector Problem
+
+From store records:
+
+-   10% of employees are **thieves** ($P(T) = 0.10$)
+
+-   90% are **innocent** ($P(I) = 0.90$)
+
+The managers want to fire the thieves, but their only tool in distinguishing is a lie detector test that is 80% accurate:
+
+-   If **innocent**, pass the test with 80% → fail with 20%
+
+-   If **thief**, fail the test with 80% → pass with 20%
+
+### Question
+
+What is the probability that an employee is a **thief** **given that** s/he **failed** the lie detector test?
+
+We want:
+
+$$
+P(T \mid F)
+$$ where $F$ = "failed the lie detector test."
+
+------------------------------------------------------------------------
+
+# Solution
+
+![](images/prison.png){fig-align="center" width="8cm"}
+
+Although$\frac{9}{50} + \frac{4}{50} = \frac{13}{50}$ employees fail the test
+
+only $\frac{\frac{4}{50}}{\frac{13}{50}} = \frac{4}{13} \approx 0.31$ are actually thieves!
+
+# Thief (Y/N), Lie Detector (P/F)
+
+![](images/prisontable.png){fig-align="center" width="8cm"}
+
+Each outcome in the table is equally likely. The 26 given in red correspond to failing the test, but only 8 of these (YF) correspond to being a thief.
+
+------------------------------------------------------------------------
+
+# Base Rate Fallacy --- Failure to Consider Prior Information
+
+### Base Rate = Prior Information
+
+Before the test, we already know that **10% of employees are thieves** and **90% are honest**.
+
+### The Fallacy
+
+People tend to focus only on the fact that the test is **80% accurate**, and ignore the **low base rate (10%)** of theft.
+
+### Interpretation
+
+Even when the test is reliable, if theft is **rare**, most of those who fail the test will still be **innocent**.
+
+------------------------------------------------------------------------
+
+# Deriving Bayes' Rule
+
+From the definition of conditional probability:
+
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}
+\quad \text{and} \quad
+P(B \mid A) = \frac{P(B \cap A)}{P(A)}.
+$$
+
+Since intersection is symmetric ($A \cap B = B \cap A$):
+
+$$
+P(A \cap B) = P(B \cap A)
+$$
+
+### Combining These Relationships
+
+$$
+P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}
+$$
+
+This is **Bayes' Rule** --- it lets us update our belief about $A$\
+after observing $B$.
+
+------------------------------------------------------------------------
+
+## Understanding Bayes' Rule
+
+$$
+P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}
+$$
+
+### Reversing the Conditioning
+
+Bayes' Rule expresses $P(A \mid B)$ in terms of $P(B \mid A)$.\
+The relative sizes of these depend on the ratio $\tfrac{P(A)}{P(B)}$.
+
+### Base Rate (Prior Probability)
+
+$P(A)$ is called the **base rate** or **prior** ---\
+what we believe before seeing new evidence.
+
+### Denominator
+
+The denominator $P(B)$ is often found using\
+the **Law of Total Probability**:
+
+$$
+P(B) = P(B \mid A)P(A) + P(B \mid A^c)P(A^c)
+$$ 
+
+
+# The Lie Detector Problem
+
+Let
+
+-   $T$: Employee is a **thief**\
+-   $F$: Employee **fails** the lie detector
+
+Given:
+
+-   $P(T) = 0.10$, $P(T^c) = 0.90$\
+-   $P(F \mid T) = 0.8$, $P(F \mid T^c) = 0.2$
+
+### Step 1 --- Use Bayes' Rule
+
+$$
+P(T \mid F) = \frac{P(F \mid T) P(T)}{P(F)}
+$$
+
+and by the Law of Total Probability:
+
+$$
+P(F) = P(F \mid T) P(T) + P(F \mid T^c) P(T^c)
+$$
+
+### Step 2 --- Substitute Values
+
+$$
+P(F) = (0.8)(0.1) + (0.2)(0.9) = 0.08 + 0.18 = 0.26
+$$
+
+$$
+P(T \mid F) = \frac{(0.8)(0.1)}{0.26} = \frac{0.08}{0.26} = \frac{4}{13} \approx 0.31
+$$ ---

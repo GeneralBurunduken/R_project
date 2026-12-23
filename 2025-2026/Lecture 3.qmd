@@ -1,0 +1,377 @@
+---
+title: "Economics Statistics  Lecture 3"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+format: beamer
+editor: visual
+header-includes:
+  \usepackage{fvextra}
+  \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+fontsize: 9pt   # or 10pt, 11pt, 12pt
+---
+
+# Skewness -- A Measure of Symmetry
+
+-   Formula:\
+    $\text{Skewness} = \dfrac{1}{n} \sum_{i=1}^n \dfrac{(x_i - \bar{x})^3}{s^3}$
+
+-   **Interpretation**
+
+    -   0 → roughly symmetric\
+    -   Positive → right-skewed (long right tail)\
+    -   Negative → left-skewed (long left tail)
+
+-   **Why cube deviations?** → keeps the sign of asymmetry\
+
+-   **Why divide by** $s^3$? → makes skewness unitless
+
+-   **Rule of Thumb:**
+
+    -   Right-skew: mean \> median\
+    -   Left-skew: mean \< median
+
+# 
+
+```{r}
+#| echo: true
+# Install if needed
+# install.packages("moments")
+library(moments)
+
+# Generate data
+set.seed(123)
+right_skewed_data <- rexp(200, rate = 0.3)   # Exponential: right-skewed
+left_skewed_data  <- -rexp(200, rate = 0.3)  # Negative exponential: left-skewed
+```
+
+# 
+
+```{r}
+#| echo: true
+# Calculate skewness
+skewness(right_skewed_data)
+skewness(left_skewed_data)
+```
+
+# 
+
+```{r,echo=TRUE, out.width="80%", fig.align="center"}
+#| echo: true
+
+#Histograms of Skewed Data
+par(mfrow = c(1, 2))
+hist(right_skewed_data, main = 
+'Right skewed data')
+
+hist(left_skewed_data, main = 
+'Left skewed data')
+```
+
+# Sample vs. Population and Parameter vs. Statistic
+
+### Sample vs. Population
+
+-   Think of the **population** as a list of $N$ objects\
+    $(x_1, x_2, \dots, x_N)$
+-   A **sample** is a subset of size $n < N$ taken from the population
+
+### Parameter vs. Statistic
+
+-   From a sample, we calculate **statistics** (e.g. $\bar{x}, s^2, s$)\
+-   These are used to estimate the corresponding **population parameters**\
+    (e.g. $\mu, \sigma^2, \sigma$)
+
+------------------------------------------------------------------------
+
+### Comparison Table
+
+| Measure       | Parameter (Population)                              | Statistic (Sample)                                   |
+|------------------|---------------------------|--------------------------|
+| **Mean**      | $\mu = \dfrac{1}{N}\sum_{i=1}^N x_i$                | $\bar{x} = \dfrac{1}{n}\sum_{i=1}^n x_i$             |
+| **Variance**  | $\sigma^2 = \dfrac{1}{N}\sum_{i=1}^N (x_i - \mu)^2$ | $s^2 = \dfrac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2$ |
+| **Std. Dev.** | $\sigma = \sqrt{\sigma^2}$                          | $s = \sqrt{s^2}$                                     |
+
+# Why Mean and Variance (and Std. Dev.)?
+
+### The Empirical Rule
+
+For large populations that are **approximately bell-shaped** (normal):
+
+-   About **68%** of observations fall in the interval\
+    $\mu \pm \sigma$
+-   About **95%** of observations fall in the interval\
+    $\mu \pm 2\sigma$
+-   About **99.7%** of observations fall in the interval\
+    $\mu \pm 3\sigma$
+
+![](images/normal.png){fig-align="center" width="8.3cm"}
+
+# Why This Matters
+
+-   $\bar{x}$ is our best estimate of $\mu$\
+-   $s$ is our best estimate of $\sigma$\
+-   Knowing $\mu$ and $\sigma$ gives us powerful insight into where most data values lie
+
+------------------------------------------------------------------------
+
+## What is more extreme ?
+
+\vspace{2cm}
+
+<!-- pushes content down -->
+
+```{=tex}
+\begin{center}
+1. Height of 200 cm  \\
+\vspace{0.7cm} 
+2. Weight of 120 kg
+\end{center}
+```
+# 
+
+```{r}
+#| echo: true
+
+# Read CSV directly from GitHub
+url <- "https://raw.githubusercontent.com/khoshghadam/Economics-Statisitcs/main/student_toy_data.csv"
+student_data <- read.csv(url)
+```
+
+# Centering: Subtract the Mean
+
+\vspace{2cm}
+
+<!-- Push examples down -->
+
+```{=tex}
+\begin{center}
+Height: \; $200 \text{ cm} - 170 \text{ cm} = 30 \text{ cm}$
+
+\vspace{1cm}
+
+Weight: \; $ 120 \text{ Kg} - 69 \text{ Kg} = 51 \text{ kg}$
+\end{center}
+```
+# 
+
+## Standardizing: Divide by S.D.
+
+\vspace{2cm}
+
+```{=tex}
+\begin{center}
+Height: \; $200 \text{ cm} - 170 \text{ cm} = 30 \text{ cm}$  
+
+$\;\;\;\;\; \dfrac{30 \text{ cm}}{8.8 \text{ cm}} \approx 3.41$  
+
+\vspace{1cm}
+
+Weight: \; $120 \text{ kg} - 69 \text{ kg} = 51 \text{ kg}$  
+
+$\;\;\;\;\; \dfrac{51 \text{ kg}}{11.7 \text{ kg}} \approx 4.36$  
+
+\vspace{1.2cm}
+
+The units have disappeared!
+\end{center}
+```
+# Z-scores: How Many Standard Deviations from the Mean?
+
+\vspace{0.5cm}
+
+```{=tex}
+\begin{center}
+$z_i = \frac{x_i - \bar{x}}{s}$
+\end{center}
+```
+\vspace{0.5cm}
+
+-   **Unitless** measure of distance from the mean\
+-   Works best for **symmetric distributions** without extreme outliers\
+-   Allows **comparison** across variables with different units\
+-   Helps **detect outliers** (very large $|z|$ means "extreme")\
+-   Is a **linear transformation** (shifts & scales data, but keeps shape)
+
+# Properties of Z-scores
+
+### What is the sample mean of z-scores?
+
+$$\bar{z} = \frac{1}{n} \sum_{i=1}^n z_i
+       = \frac{1}{n} \sum_{i=1}^n \frac{x_i - \bar{x}}{s}
+       = \frac{1}{n \cdot s} \sum_{i=1}^n (x_i - \bar{x})
+       = 0$$
+
+*(Same reasoning as with deviations from the mean → they always sum to zero)*
+
+### What is the variance of z-scores?
+
+$$s^2_z = \frac{1}{n-1} \sum_{i=1}^n (z_i - \bar{z})^2
+      = \frac{1}{n-1} \sum_{i=1}^n z_i^2$$
+
+$$= \frac{1}{n-1} \sum_{i=1}^n \left(\frac{x_i - \bar{x}}{s}\right)^2
+= \frac{1}{s^2} \cdot \frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})^2
+= \frac{s_x^2}{s_x^2} = 1$$
+
+# Sample vs. Population Z-scores and the Empirical Rule
+
+### Sample z-scores
+
+-   When the **population mean** $\mu$ and standard deviation $\sigma$ are unknown,\
+    we estimate them with the **sample mean** $\bar{x}$ and sample SD $s$:
+
+$$
+z_i = \frac{x_i - \bar{x}}{s}
+$$
+
+-   This allows us to **standardize** observations and apply the **Empirical Rule** approximately:
+    -   About **95% of sample observations** should lie between $\bar{x} - 2s$ and $\bar{x} + 2s$.
+
+### Population z-scores
+
+-   If the **true** $\mu$ and $\sigma$ are known, we can define population z-scores:
+
+$$
+z_i = \frac{x_i - \mu}{\sigma}
+$$
+
+-   Then the **Empirical Rule** holds at the population level:
+    -   About **95% of the population** lies within
+
+$$
+\mu - 2\sigma \;\; \leq \;\; x_i \;\; \leq \;\; \mu + 2\sigma
+$$
+
+-   Equivalently, in z-scores:
+
+$$
+-2 \;\; \leq \;\; z_i \;\; \leq \;\; 2
+$$
+
+# 
+
+## Key Point
+
+-   **Sample version**: uses $\bar{x}$ and $s$, applies to the sample data we observe.\
+-   **Population version**: uses $\mu$ and $\sigma$, applies to the whole population.\
+-   In practice, we rarely know $\mu$ and $\sigma$, so we use the **sample version** as an approximation.
+
+# Afghanistan War Opinion
+
+![](images/afghanwar.png){fig-align="center" width="8.3cm"}
+
+# Gallup Poll Data (August 2022, QN32 Afghanistan)
+
+## Afghanistan War Opinion by Age
+
+| Response                 | 18--34 | 35--54 | 55+ | Total |
+|--------------------------|--------|--------|-----|-------|
+| **Yes, made a mistake**  | 55%    | 49%    | 48% | 50%   |
+| **No, did not**          | 38%    | 50%    | 50% | 46%   |
+| **Don't know / Refused** | 6%     | 2%     | 2%  | 3%    |
+| **N (weighted)**         | 278    | 319    | 393 | 1006  |
+
+: Gallup Poll (Aug 2022): "Was the war in Afghanistan a mistake?" by Age Group
+
+---
+title: "Economics Statistics – Lecture 3"
+author: "Alireza Khoshghadam"
+institute: "Stockholm School of Economics in Riga"
+output: beamer_presentation
+fontsize: 9pt
+---
+
+# Covariance and Correlation: Linear Dependence Measures
+
+### Two Samples of Numeric Data
+
+We have two variables:
+
+$$
+x_1, x_2, \dots, x_n \quad \text{and} \quad y_1, y_2, \dots, y_n
+$$
+
+with sample means $(\bar{x}, \bar{y})$ and standard deviations $(s_x, s_y)$.
+
+### Dependence: Do They Move Together?
+
+-   Do $x$ and $y$ both tend to be **large (or small)** at the same time?\
+-   Or does one increase while the other decreases?
+
+\bigskip
+
+**Key Point:**\
+We use **centering** and **standardizing** to define what *"big"* and *"small"* mean in this context.
+
+------------------------------------------------------------------------
+
+# Covariance
+
+$$
+s_{xy} = \frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})
+$$
+
+\bigskip
+
+-   Centers each observation around its mean, then multiplies.\
+-   $s_{xy} = 0$ → **no linear dependence**\
+-   $s_{xy} > 0$ → **positive linear dependence**\
+-   $s_{xy} < 0$ → **negative linear dependence**\
+-   **Population parameter:** $\sigma_{xy}$\
+-   **Units:** product of $x$ and $y$ units (e.g. cm·kg)
+
+------------------------------------------------------------------------
+
+# Correlation
+
+$$
+r_{xy} = \frac{1}{n-1} \sum_{i=1}^n
+\left( \frac{x_i - \bar{x}}{s_x} \right)
+\left( \frac{y_i - \bar{y}}{s_y} \right)
+= \frac{s_{xy}}{s_x s_y}
+$$
+
+\bigskip
+
+-   Centers **and** standardizes each observation\
+-   Bounded between **-1** and **1**\
+-   $r_{xy} = 0$ → **no linear dependence**\
+-   $r_{xy} > 0$ → **positive linear relationship**\
+-   $r_{xy} < 0$ → **negative linear relationship**\
+-   **Population parameter:** $\rho_{xy}$\
+-   **Unitless**
+
+------------------------------------------------------------------------
+
+# Comparing Covariance and Correlation
+
+| Measure         | Formula                                                      | Range     | Units                        | Interpretation                                    |
+|--------------|--------------|--------------|--------------|------------------|
+| **Covariance**  | $s_{xy} = \dfrac{1}{n-1}\sum (x_i - \bar{x})(y_i - \bar{y})$ | Unbounded | Product of $x$ and $y$ units | Direction of linear relationship                  |
+| **Correlation** | $r_{xy} = \dfrac{s_{xy}}{s_x s_y}$                           | -1 to +1  | Unitless                     | Direction **and strength** of linear relationship |
+
+# height and weight: are they positively associated?
+
+```{r}
+#| echo: true
+cov(student_data$height_cm, student_data$weight_kg)
+cor(student_data$height_cm, student_data$weight_kg)
+
+```
+
+# 
+
+## Essential Distinction: Parameter vs. Statistic And Population vs. Sample
+
+N individuals in the **Population**, n individuals in the **Sample**
+
+| Measure                | Parameter (Population)                                                            | Statistic (Sample)                                                                   |
+|:----------------|:----------------------------|:-------------------------|
+| **Mean**               | $\displaystyle \mu_x = \frac{1}{N} \sum_{i=1}^N x_i$                              | $\displaystyle \bar{x} = \frac{1}{n} \sum_{i=1}^n x_i$                               |
+| **Variance**           | $\displaystyle \sigma_x^2 = \frac{1}{N} \sum_{i=1}^N (x_i - \mu_x)^2$             | $\displaystyle s_x^2 = \frac{1}{n - 1} \sum_{i=1}^n (x_i - \bar{x})^2$               |
+| **Standard Deviation** | $\displaystyle \sigma_x = \sqrt{\sigma_x^2}$                                      | $\displaystyle s_x = \sqrt{s_x^2}$                                                   |
+| **Covariance**         | $\displaystyle \sigma_{xy} = \frac{1}{N} \sum_{i=1}^N (x_i - \mu_x)(y_i - \mu_y)$ | $\displaystyle s_{xy} = \frac{1}{n - 1} \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})$ |
+| **Correlation**        | $\displaystyle \rho_{xy} = \frac{\sigma_{xy}}{\sigma_x \sigma_y}$                 | $\displaystyle r_{xy} = \frac{s_{xy}}{s_x s_y}$                                      |
+
+**Key takeaway:**\
+- Parameters ($\mu, \sigma, \rho$) describe the *population* --- often unknown.\
+- Statistics ($\bar{x}, s, r$) are computed from the *sample* and estimate their population counterparts.
