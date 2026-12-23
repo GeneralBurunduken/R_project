@@ -31,8 +31,8 @@ missing_in_file <- colSums(is.na(survey)) #is.na() - turns the table into true f
 missing_in_file #check which columns have missing values
 
 #PART B
-#Number of respondents who report more than 168 hours, sum() counts the TRUE values
-sum(survey$hours_week1 > 168, na.rm = TRUE) #$ - take this column; ">168" - take this value; sum() - just sum; na.rm = true; remove missing values
+#Number of respondents who report more than 168 hours
+sum(survey$hours_week1 > 168, na.rm = TRUE) #$ - take this column; "> 168" - checks every respondent, TRUE if they report more than 168 hours, FALSE if not; sum() - counts the TRUE values, because TRUE is 1 and FALSE is 0; na.rm = TRUE - remove missing values
 
 #Viewing these respondents
 survey %>% #"%>%" - translates to "then do this";
